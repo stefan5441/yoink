@@ -1,0 +1,7 @@
+# One entry per company. careersUrl = the page listing the open jobs.
+# Set enabled: false to pause a company (or when a company asks to be removed).
+
+- slug: example-company
+  name: Example Company
+  careersUrl: https://example.com/careers
+  enabled: false
