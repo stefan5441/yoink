@@ -64,7 +64,7 @@ Every job gets one group, one category, a seniority, a work mode and a location.
 
 | Group | Categories | On the site |
 | --- | --- | --- |
-| Engineering | Frontend · Backend · Full-stack · Mobile · General · DevOps / Cloud / Platform · Data Engineering · Data Science / ML / AI · QA / Test Automation · Security · Embedded / Hardware · Game Development | Shown by default |
+| Engineering | Frontend · Backend · Full-stack · Mobile · General · DevOps / Cloud / Platform · Data Engineering · Data Science / ML / AI · Data Analytics / BI · QA / Test Automation · Security · Embedded / Hardware · Game Development | Shown by default |
 | Design | UX/UI & Product Design · Graphic / Visual / Brand · Motion / 3D / Game Art | Shown by default |
 | Product & Delivery | Product Manager · Product Owner · Project / Delivery Manager · Scrum Master / Agile Coach | Behind a toggle |
 | IT Operations | IT Support / Helpdesk · Sysadmin / Network | Behind a toggle |

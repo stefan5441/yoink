@@ -13,6 +13,7 @@ export const CATEGORIES = {
   devops: { group: "engineering", label: "DevOps / Cloud / Platform" },
   data_engineering: { group: "engineering", label: "Data Engineering" },
   data_science: { group: "engineering", label: "Data Science / ML / AI" },
+  data_analytics: { group: "engineering", label: "Data Analytics / BI" },
   qa: { group: "engineering", label: "QA / Test Automation" },
   security: { group: "engineering", label: "Security" },
   embedded: { group: "engineering", label: "Embedded / Hardware" },

@@ -19,7 +19,7 @@ describe("taxonomy", () => {
 
   it("has the category counts from design.md", () => {
     const count = (g: string) => Object.values(CATEGORIES).filter((c) => c.group === g).length;
-    expect(count("engineering")).toBe(12);
+    expect(count("engineering")).toBe(13);
     expect(count("design")).toBe(3);
     expect(count("product")).toBe(4);
     expect(count("it_ops")).toBe(2);
