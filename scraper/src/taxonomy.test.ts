@@ -7,6 +7,7 @@ import {
   isInSlovenia,
   normalizeTitle,
   resolveJobUrl,
+  resolveLocation,
 } from "./taxonomy.js";
 
 describe("taxonomy", () => {
@@ -37,6 +38,32 @@ describe("isInSlovenia", () => {
     [[], false],
   ])("%j -> %s", (countries, expected) => {
     expect(isInSlovenia(countries)).toBe(expected);
+  });
+});
+
+describe("resolveLocation", () => {
+  it("keeps a job-specific location, normalizing country codes", () => {
+    expect(resolveLocation({ city: " Maribor ", countries: ["si", "HR", "SI"], locationInferred: false })).toEqual({
+      city: "Maribor",
+      countries: ["SI", "HR"],
+      locationInferred: false,
+    });
+  });
+
+  it("defaults to Slovenia when no country is given", () => {
+    expect(resolveLocation({ city: null, countries: [], locationInferred: false })).toEqual({
+      city: null,
+      countries: ["SI"],
+      locationInferred: true,
+    });
+  });
+
+  it("drops the city and countries when the model says the location is inferred", () => {
+    expect(resolveLocation({ city: "Ljubljana", countries: ["US"], locationInferred: true })).toEqual({
+      city: null,
+      countries: ["SI"],
+      locationInferred: true,
+    });
   });
 });
 

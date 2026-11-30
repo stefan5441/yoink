@@ -82,6 +82,8 @@ Every job gets one group, one category, a seniority, a work mode and a location.
 
 **Location rule:** a job is shown only if Slovenia is one of its locations. "Remote, Slovenia" is shown. "Remote (EU)" from a Slovenian company is shown for now, and may be removed later if it adds clutter. Jobs located only abroad are stored but never shown.
 
+**Missing location:** every tracked company is Slovenian, so a job whose ad states no location of its own defaults to `countries = ["SI"]` with `locationInferred = true` and no city. Office lists, footers or a page-wide address don't count as a job's location. Inferred locations can be checked later, for example with the detail-page follow-up.
+
 ## Data model
 
 Four tables. Companies live in a `scraper/companies.yaml` file in the repo, with URLs provided by Stefan, and are synced to the database at the start of each run.
@@ -120,6 +122,7 @@ model Job {
   workMode      String     // onsite | hybrid | remote | unspecified
   city          String?
   countries     String[]   // e.g. ["SI"], ["SI","HR"], ["EU"]
+  locationInferred Boolean @default(false) // true when the ad gave no location and SI was assumed
   inSlovenia    Boolean    // result of the location rule; only true rows are shown
   summary       String?    // our own one-liner, never copied text
   status        JobStatus  @default(OPEN)
@@ -161,7 +164,7 @@ One pipeline for every company, with no per-site code. The LLM is called only wh
 1. **Load config.** Sync `companies.yaml` into the `Company` table.
 2. **Render (about 5 pages at a time).** Open the careers URL in Playwright, accept or remove cookie banners, wait until the page settles, then click "Load more" or scroll if the list is paginated. Pull the visible text and links from the main content, without nav or footer.
 3. **Change check.** Normalize the text (collapse whitespace, strip relative dates like "posted 3 days ago") and hash it. If it matches the last `PageSnapshot`, record the run as `unchanged`, extend `lastSeenAt` on that company's open jobs, and stop.
-4. **Extract and classify.** Send the text and links to the LLM with a strict schema (Zod plus structured output): `{ jobs: [{ title, url, group, category, seniority, workMode, city, countries, summary }] }`. The prompt holds the taxonomy, the classification rules and the location rule. It returns every job on the page, including non-IT and non-Slovenian ones, with no contact details, and an empty array if the page lists no jobs.
+4. **Extract and classify.** Send the text and links to the LLM with a strict schema (Zod plus structured output): `{ jobs: [{ title, url, category, seniority, workMode, city, countries, locationInferred, summary }] }`. The group is derived from the category in code. The prompt holds the taxonomy, the classification rules and the location rule. It returns every job on the page, including non-IT and non-Slovenian ones, with no contact details, and an empty array if the page lists no jobs.
 5. **Follow-up (only when needed).** If the list page has titles but no location or seniority, open each job's detail page or PDF and fill the gaps in a second, smaller LLM call.
 6. **Validate.** Drop URLs that aren't on the company's domain or a page linked from its careers page, and drop duplicate titles. A run where the job count falls from more than 3 to 0 is marked `failed`, and the old jobs stay open, since a broken page is likelier than a hiring freeze.
 7. **Upsert and update lifecycle.** Match by fingerprint and apply the rules in Job lifecycle below.

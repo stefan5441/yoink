@@ -24,6 +24,7 @@ import {
   isInSlovenia,
   normalizeTitle,
   resolveJobUrl,
+  resolveLocation,
 } from "./taxonomy.js";
 
 const SCRAPER_DIR = path.resolve(import.meta.dirname, "..");
@@ -301,10 +302,13 @@ const JobSchema = z.object({
   city: z
     .string()
     .nullable()
-    .describe("City as published (e.g. Ljubljana, Maribor). null if none is stated."),
+    .describe("City as published (e.g. Ljubljana, Maribor). null if the job gives none."),
   countries: z
     .array(z.string())
-    .describe('ISO 3166-1 alpha-2 codes (e.g. "SI", "HR"), or "EU" for EU-wide remote. Empty if no location is stated.'),
+    .describe('ISO 3166-1 alpha-2 codes (e.g. "SI", "HR"), or "EU" for EU-wide remote. Empty if the job gives no location.'),
+  locationInferred: z
+    .boolean()
+    .describe("true if the job itself states no location (no city, country or remote region)."),
   summary: z
     .string()
     .describe("Our own one-line English summary of the role, max ~20 words. Never copied text, no contact details."),
@@ -344,7 +348,8 @@ Fields:
 - seniority: student | junior | mid | senior | lead | manager | unspecified.
 - workMode: onsite | hybrid | remote | unspecified.
 - city: as published, or null.
-- countries: ISO 3166-1 alpha-2 codes; "EU" for remote anywhere in the EU. If the job itself gives no location but the page clearly states one for all its jobs, use that. Otherwise an empty array.
+- countries: ISO 3166-1 alpha-2 codes; "EU" for remote anywhere in the EU.
+- locationInferred: false if the job states its own location. If it states none, set locationInferred true, city null and countries [] (the job is then assumed to be in Slovenia).
 - summary: one short English sentence in your own words about what the role does. Never copy sentences from the page. Never include names, emails or phone numbers.
 
 Taxonomy (category ids by group):
@@ -371,6 +376,7 @@ type OutputJob = {
   workMode: string;
   city: string | null;
   countries: string[];
+  locationInferred: boolean;
   inSlovenia: boolean;
   summary: string;
 };
@@ -385,7 +391,7 @@ function postProcess(
   const out: OutputJob[] = [];
   for (const job of jobs) {
     const title = job.title.trim();
-    const city = job.city?.trim() || null;
+    const { city, countries, locationInferred } = resolveLocation(job);
     const resolved = resolveJobUrl(job.url, pageLinks, fixture.url);
     if (resolved.warning) warnings.push(`${title}: ${resolved.warning}`);
     // Same title + city with different ad URLs are separate openings (e.g. two teams).
@@ -395,8 +401,6 @@ function postProcess(
       continue;
     }
     seen.add(key);
-    const countries = [...new Set(job.countries.map((c) => c.trim().toUpperCase()).filter(Boolean))];
-    if (countries.length === 0) warnings.push(`${title}: no location found`);
     out.push({
       title,
       url: resolved.url,
@@ -406,6 +410,7 @@ function postProcess(
       workMode: job.workMode,
       city,
       countries,
+      locationInferred,
       inSlovenia: isInSlovenia(countries),
       summary: job.summary.trim(),
     });
