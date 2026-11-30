@@ -9,3 +9,6 @@ coverage/
 playwright-report/
 test-results/
 .DS_Store
+
+# Fixtures can contain contact details from ads; keep them local
+scraper/fixtures/*.txt
