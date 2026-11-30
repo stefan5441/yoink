@@ -5,3 +5,103 @@
   name: Example Company
   careersUrl: https://example.com/careers
   enabled: false
+
+- slug: devrev
+  name: DevRev
+  careersUrl: https://devrev.ai/job-openings
+  enabled: true
+
+- slug: celtra
+  name: Celtra
+  careersUrl: https://celtra.com/careers/openings/
+  enabled: true
+
+- slug: adacta
+  name: Adacta
+  careersUrl: https://adacta.fledgehr.com/adacta/jobs
+  enabled: true
+
+- slug: sportradar
+  name: Sportradar
+  careersUrl: https://sportradar.com/careers/?search=&department=&country=si&order=&load=1
+  enabled: true
+
+- slug: soniox
+  name: Soniox
+  careersUrl: https://soniox.com/careers
+  enabled: true
+
+- slug: teads
+  name: Teads
+  careersUrl: https://www.teads.com/teads-careers/job-openings/
+  enabled: true
+
+- slug: kaldi
+  name: Kaldi
+  careersUrl: https://kaldi.si/careers
+  enabled: true
+
+- slug: dhimahi
+  name: Dhimahi
+  careersUrl: https://dhimahi.com/jobs/
+  enabled: true
+
+- slug: outfit7
+  name: Outfit7
+  careersUrl: https://outfit7.com/careers/jobs?location=ljubljana
+  enabled: true
+
+- slug: bunny
+  name: bunny.net
+  careersUrl: https://bunny.net/careers/
+  enabled: true
+
+- slug: databox
+  name: Databox
+  careersUrl: https://databox.com/careers
+  enabled: true
+
+- slug: viberate
+  name: Viberate
+  careersUrl: https://www.viberate.com/en/jobs/
+  enabled: true
+
+- slug: povio
+  name: Povio
+  careersUrl: https://povio.com/careers
+  enabled: true
+
+- slug: agiledrop
+  name: Agiledrop
+  careersUrl: https://agiledrop.hire.trakstar.com/
+  enabled: true
+
+- slug: infinum
+  name: Infinum
+  careersUrl: https://infinum.com/careers/?jobLocation=slovenia
+  enabled: true
+
+- slug: medius
+  name: Medius
+  careersUrl: https://www.medius.si/careers/
+  enabled: true
+
+- slug: comtrade
+  name: Comtrade
+  careersUrl: https://www.comtrade.com/jobs/?country_filter=slovenia&post_type=jobs
+  enabled: true
+
+- slug: mikrocop
+  name: Mikrocop
+  careersUrl: https://www.mikrocop.com/career
+  enabled: true
+
+- slug: zerodays
+  name: zerodays
+  careersUrl: https://www.zerodays.dev/en/jobs
+  enabled: true
+
+- slug: positiva
+  name: Positiva
+  careersUrl: https://www.positiva.si/join-us/
+  enabled: true
