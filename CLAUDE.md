@@ -6,7 +6,7 @@ A free public site listing IT and design jobs in Slovenia, read daily from the c
 
 ## Stack
 - TypeScript everywhere, Node 20+, pnpm workspaces
-- `/scraper`: Playwright (Chromium), LLM extraction via the Vercel AI SDK (`ai` + provider package, `generateObject` with Zod schemas), Prisma
+- `/scraper`: Playwright (Chromium), LLM extraction via the Vercel AI SDK (`ai` + provider package, `generateText` with `output: Output.object({ schema })` and Zod schemas; `generateObject` is deprecated in v7), Prisma
 - `/web`: Next.js App Router, shadcn/ui + Tailwind, Prisma (Phase 2)
 - Database: Neon Postgres. One Prisma schema, shared by both apps.
 - Scheduling: GitHub Actions (private repo, 2,000 free minutes a month, so keep runs short)

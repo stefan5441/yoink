@@ -10,7 +10,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { anthropic } from "@ai-sdk/anthropic";
-import { generateObject } from "ai";
+import { Output, generateText } from "ai";
 import { chromium, type Browser, type Frame } from "playwright";
 import robotsParser from "robots-parser";
 import { parse as parseYaml } from "yaml";
@@ -433,10 +433,9 @@ async function extractJobs(company: Company, fixture: Fixture) {
   ].join("\n");
 
   const started = Date.now();
-  const result = await generateObject({
+  const result = await generateText({
     model: anthropic(modelId),
-    schema: ExtractionSchema,
-    schemaName: "careers_page_jobs",
+    output: Output.object({ schema: ExtractionSchema, name: "careers_page_jobs" }),
     instructions: buildInstructions(),
     prompt,
     maxOutputTokens: 16_000,
@@ -444,7 +443,7 @@ async function extractJobs(company: Company, fixture: Fixture) {
   });
   const { inputTokens, outputTokens } = result.usage;
   log(`  ${modelId}: ${inputTokens} in / ${outputTokens} out tokens, ${((Date.now() - started) / 1000).toFixed(1)}s`);
-  return postProcess(result.object.jobs, fixture);
+  return postProcess(result.output.jobs, fixture);
 }
 
 // ---------- CLI ----------
