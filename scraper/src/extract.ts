@@ -347,8 +347,9 @@ Fields:
 - category: one id from the taxonomy below.
 - seniority: student | junior | mid | senior | lead | manager | unspecified.
 - workMode: onsite | hybrid | remote | unspecified.
-- city: as published, or null.
+- city: as published, taken only from the job's own location (its card, row or ad). Never take it from office lists, addresses, footers or "our offices" sections. null if the job gives none.
 - countries: ISO 3166-1 alpha-2 codes; "EU" for remote anywhere in the EU.
+- A job with several locations: list every country, and set city to the Slovenian city if there is one, otherwise the first city listed.
 - locationInferred: false if the job states its own location. If it states none, set locationInferred true, city null and countries [] (the job is then assumed to be in Slovenia).
 - summary: one short English sentence in your own words about what the role does. Never copy sentences from the page. Never include names, emails or phone numbers.
 
@@ -357,8 +358,22 @@ ${taxonomy}
 
 Classification rules:
 - Never guess. If the role is unclear, use "general" for engineering roles or "other" for business roles, and "unspecified" for seniority or work mode that isn't stated.
-- general: engineering ads like "Software Developer" or "Razvijalec programske opreme" that don't name a part of the stack.
+- A team or domain named in the title decides the category, even on a generic title: "Software Developer, Data - Analytics Team" is data_analytics, "Software Engineer (Platform)" is devops, "Developer - Mobile" is mobile, "Data Engineering Team" is data_engineering.
+- general: engineering ads like "Software Developer" or "Razvijalec programske opreme" that name neither a part of the stack, a team or domain, nor a technology.
 - fullstack: only when the ad says full-stack, or asks for both frontend and backend work.
+- Technology hints, when the title or ad names the stack and no team/domain decides it:
+  | Technology | Category |
+  | React, Angular, Vue, Svelte, TypeScript UI work | frontend |
+  | iOS, Android, Swift, Kotlin (Android), Flutter, React Native | mobile |
+  | Java, .NET / C#, PHP, Python, Go, Node.js, Ruby (without frontend work) | backend |
+  | Drupal, WordPress, Magento | backend |
+  | Kubernetes, AWS / Azure / GCP, Terraform, CI/CD, SRE | devops |
+  | Spark, Airflow, dbt, ETL, data pipelines | data_engineering |
+  | ML, computer vision, NLP, LLMs | data_science |
+  | SQL reporting, Power BI, Tableau, Looker, dashboards | data_analytics |
+  | Selenium, Cypress, Playwright, test automation | qa |
+  | C / C++ firmware, FPGA, PCB, microcontrollers | embedded |
+  | Unity, Unreal, game engines | gamedev |
 - Engineering Manager, CTO and Head of Engineering: an engineering category (usually "general") with seniority "manager".
 - student: internships, "študentsko delo", "študent", working-student roles.
 - lead: Lead, Principal, Staff, Tech Lead, Vodja ekipe.
