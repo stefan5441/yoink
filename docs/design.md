@@ -113,7 +113,7 @@ model Job {
   id            Int        @id @default(autoincrement())
   companyId     Int
   company       Company    @relation(fields: [companyId], references: [id])
-  fingerprint   String     // hash of company + normalized title + city
+  fingerprint   String     // see "Job identity (fingerprint)" under Job lifecycle
   title         String     // as published on the careers page
   url           String     // the job's own ad, or the careers page if there is none
   group         String     // engineering | design | product | it_ops | business
@@ -185,6 +185,21 @@ No job is ever deleted. Status changes only through these rules, and the three t
 - **Reappears within 30 days of closing:** the same row goes back to Open (or Stale), and `closedAt` is cleared.
 - **Reappears after 30 days:** it counts as a new posting and gets a new row.
 - **Failed runs** don't count as misses, so a broken page never closes jobs.
+
+### Job identity (fingerprint)
+
+A job's fingerprint is a hash of:
+
+- the company,
+- the normalized title (Unicode NFC, whitespace collapsed, lowercased),
+- the city (lowercased, empty if none), and
+- the normalized URL, **only when the URL is job-specific**.
+
+A URL is job-specific when it isn't the careers page itself (the fallback used when an ad has no link of its own) and no other job on the same page shares it. Normalizing a URL means lowercasing the host, dropping `www.`, a trailing slash and tracking parameters (`utm_*`, `gclid`, `fbclid`), and keeping the path, other query parameters and the fragment, since some widgets identify jobs only by fragment (e.g. `#op-123`).
+
+Including the URL keeps two openings with the same title in the same city apart, such as two "Senior Software Engineer" roles in different teams. Jobs without a job-specific URL are fingerprinted without one.
+
+**URL-change fallback:** a company can change its ad URLs (a new ATS, new IDs) without changing the job. So within one successful run, for each company + normalized title + city, if exactly one open job went missing and exactly one new fingerprint appeared, they are treated as the same job. The existing row keeps its history and gets the new URL and fingerprint, with no new row and no miss. If the numbers on either side differ, the normal rules apply.
 
 This supports later stats such as days open per job, hiring volume by company and category, and seasonality.
 
