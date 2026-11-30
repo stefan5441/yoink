@@ -1,0 +1,96 @@
+{
+  "slug": "celtra",
+  "_help": "Check that this job list matches the careers page (titles and urls are pre-filled from one extraction run; add or remove jobs as needed), then replace every TODO. category: an id from scraper/src/taxonomy.ts. seniority: student|junior|mid|senior|lead|manager|unspecified. workMode: onsite|hybrid|remote|unspecified. city: string or null. countries: e.g. [\"SI\"]. locationInferred: true|false. Fields left as TODO are skipped by pnpm eval.",
+  "jobs": [
+    {
+      "title": "Creative Production Manager",
+      "url": "https://celtra.com/careers/openings/#op-712213-creative-production-manager",
+      "category": "TODO",
+      "seniority": "TODO",
+      "workMode": "TODO",
+      "city": "TODO",
+      "countries": "TODO",
+      "locationInferred": "TODO"
+    },
+    {
+      "title": "DevOps Engineer",
+      "url": "https://celtra.com/careers/openings/#op-708979-devops-engineer-",
+      "category": "TODO",
+      "seniority": "TODO",
+      "workMode": "TODO",
+      "city": "TODO",
+      "countries": "TODO",
+      "locationInferred": "TODO"
+    },
+    {
+      "title": "Software Agentic Developer Intern",
+      "url": "https://celtra.com/careers/openings/#op-712701-software-agentic-developer-intern",
+      "category": "TODO",
+      "seniority": "TODO",
+      "workMode": "TODO",
+      "city": "TODO",
+      "countries": "TODO",
+      "locationInferred": "TODO"
+    },
+    {
+      "title": "Software Developer",
+      "url": "https://celtra.com/careers/openings/#op-656186-software-developer",
+      "category": "TODO",
+      "seniority": "TODO",
+      "workMode": "TODO",
+      "city": "TODO",
+      "countries": "TODO",
+      "locationInferred": "TODO"
+    },
+    {
+      "title": "Software Developer Intern",
+      "url": "https://celtra.com/careers/openings/#op-421095-software-developer-intern-",
+      "category": "TODO",
+      "seniority": "TODO",
+      "workMode": "TODO",
+      "city": "TODO",
+      "countries": "TODO",
+      "locationInferred": "TODO"
+    },
+    {
+      "title": "Software Developer, Data - Analytics Team",
+      "url": "https://celtra.com/careers/openings/#op-706810-software-developer-data-analytics-team",
+      "category": "TODO",
+      "seniority": "TODO",
+      "workMode": "TODO",
+      "city": "TODO",
+      "countries": "TODO",
+      "locationInferred": "TODO"
+    },
+    {
+      "title": "Software Developer, Data - Data Engineering Team",
+      "url": "https://celtra.com/careers/openings/#op-709855-software-developer-data-data-engineering-team",
+      "category": "TODO",
+      "seniority": "TODO",
+      "workMode": "TODO",
+      "city": "TODO",
+      "countries": "TODO",
+      "locationInferred": "TODO"
+    },
+    {
+      "title": "Enterprise Account Executive",
+      "url": "https://celtra.com/careers/openings/#op-687205-enterprise-account-executive",
+      "category": "TODO",
+      "seniority": "TODO",
+      "workMode": "TODO",
+      "city": "TODO",
+      "countries": "TODO",
+      "locationInferred": "TODO"
+    },
+    {
+      "title": "Enterprise Sales Director",
+      "url": "https://celtra.com/careers/openings/#op-687203-enterprise-sales-director",
+      "category": "TODO",
+      "seniority": "TODO",
+      "workMode": "TODO",
+      "city": "TODO",
+      "countries": "TODO",
+      "locationInferred": "TODO"
+    }
+  ]
+}

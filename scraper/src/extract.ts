@@ -27,7 +27,7 @@ import {
   resolveLocation,
 } from "./taxonomy.js";
 
-const SCRAPER_DIR = path.resolve(import.meta.dirname, "..");
+export const SCRAPER_DIR = path.resolve(import.meta.dirname, "..");
 const REPO_DIR = path.resolve(SCRAPER_DIR, "..");
 const FIXTURES_DIR = path.join(SCRAPER_DIR, "fixtures");
 const USER_AGENT = "JobBot/1.0 (+https://yoink.netlify.app/bot)";
@@ -39,16 +39,16 @@ const log = (...args: unknown[]) => console.error(...args);
 
 // ---------- config ----------
 
-type Company = { slug: string; name: string; careersUrl: string; enabled: boolean };
+export type Company = { slug: string; name: string; careersUrl: string; enabled: boolean };
 
-async function loadCompanies(): Promise<Company[]> {
+export async function loadCompanies(): Promise<Company[]> {
   const raw = await readFile(path.join(SCRAPER_DIR, "companies.yaml"), "utf8");
   const list = parseYaml(raw) as Company[];
   if (!Array.isArray(list)) throw new Error("companies.yaml must be a list");
   return list;
 }
 
-function loadEnv() {
+export function loadEnv() {
   try {
     process.loadEnvFile(path.join(REPO_DIR, ".env"));
   } catch {
@@ -58,7 +58,7 @@ function loadEnv() {
 
 // ---------- fixtures ----------
 
-type Fixture = {
+export type Fixture = {
   slug: string;
   url: string;
   fetchedAt: string;
@@ -69,7 +69,7 @@ type Fixture = {
 const TEXT_MARK = "=== TEXT ===";
 const LINKS_MARK = "=== LINKS ===";
 
-function fixturePath(slug: string) {
+export function fixturePath(slug: string) {
   return path.join(FIXTURES_DIR, `${slug}.txt`);
 }
 
@@ -86,7 +86,7 @@ function formatFixture(f: Fixture): string {
   ].join("\n");
 }
 
-function parseFixture(raw: string): Fixture {
+export function parseFixture(raw: string): Fixture {
   const textAt = raw.indexOf(TEXT_MARK);
   const linksAt = raw.indexOf(LINKS_MARK);
   if (textAt < 0 || linksAt < 0) throw new Error("fixture is missing TEXT or LINKS section");
@@ -382,7 +382,7 @@ Classification rules:
 - workMode: only if the page says so (on-site / hybrid / remote / "delo od doma"). Otherwise "unspecified".`;
 }
 
-type OutputJob = {
+export type OutputJob = {
   title: string;
   url: string;
   group: string;
@@ -433,7 +433,7 @@ function postProcess(
   return { jobs: out, warnings };
 }
 
-async function extractJobs(company: Company, fixture: Fixture) {
+export async function extractJobs(company: Company, fixture: Fixture) {
   const modelId = process.env.LLM_MODEL;
   if (!modelId) throw new Error("LLM_MODEL is not set (see .env.example)");
   if (fixture.text.length > LARGE_TEXT_CHARS) {
@@ -522,4 +522,7 @@ async function main() {
   }
 }
 
-await main();
+// Run the CLI only when this file is executed, not when imported (e.g. by eval.ts).
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
+  await main();
+}
