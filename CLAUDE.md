@@ -28,7 +28,8 @@ Scraping has two stages: a daily **list stage** that only finds jobs on each car
 ## Layout
 ```
 docs/          design.md, build-plan.md
-scraper/       companies.yaml, src/
+prisma/        schema.prisma + migrations, shared by scraper and web
+scraper/       companies.yaml, prisma.config.ts, src/ (src/generated/ = Prisma client, gitignored)
   fixtures/    scratch output of scrape runs (list/<slug>.txt, detail/<slug>/<id>.txt), gitignored
 web/           Next.js app (Phase 2)
 ```
