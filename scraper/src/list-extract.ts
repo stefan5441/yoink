@@ -34,7 +34,7 @@ The company is Slovenian; the page may be in Slovenian or English. TEXT is the p
 List every real job opening the page shows, including non-IT jobs and jobs outside Slovenia. List each opening once, even if it appears twice on the page (e.g. in a featured block and in the full list). The same title with a different location or a different link is a separate opening.
 
 Do not list:
-- open or spontaneous applications without a specific role ("Open application", "Spontana prijava", "General application", "Send us your CV", "Don't see your role?")
+- open or spontaneous applications and talent networks, even when they name a role ("Open application", "Spontana prijava", "General application", "Send us your CV", "Don't see your role?", "Senior ML Engineer - Open Application", "Join our Software Engineer Talent Network")
 - blog posts, news, departments, teams, benefits, events, filter options or job counts
 - openings at other companies (e.g. a "jobs at our partner company" teaser)
 Never invent jobs. If the page lists no openings, return an empty list.
