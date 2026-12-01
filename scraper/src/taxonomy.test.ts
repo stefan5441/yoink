@@ -86,6 +86,11 @@ describe("resolveJobUrl", () => {
     expect(resolveJobUrl(ats, [ats], careers)).toEqual({ url: ats });
   });
 
+  it("accepts other urls on a host the careers page links to (embedded boards)", () => {
+    const board = "https://celtra.fledgehr.com/jobs/2";
+    expect(resolveJobUrl(board, ["https://celtra.fledgehr.com/jobs/1"], careers)).toEqual({ url: board });
+  });
+
   it("falls back to the careers page for unknown off-domain urls", () => {
     const r = resolveJobUrl("https://evil.example.com/job", [], careers);
     expect(r.url).toBe(careers);

@@ -13,6 +13,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 import { REPO_DIR, companiesBySlug, listFixturePath, loadCompanies, loadEnv, log } from "./config.js";
+import { findJobs } from "./list-extract.js";
 import { formatListFixture, parseListFixture, type ListFixture } from "./list-fixture.js";
 import { renderListPage } from "./render.js";
 
@@ -56,7 +57,10 @@ async function main() {
           log(`  loaded fixture from ${fixture.fetchedAt}`);
         }
         if (fetchOnly) continue;
-        throw new Error("job extraction not implemented yet");
+        const { jobs, warnings } = await findJobs(company, fixture);
+        for (const w of warnings) log(`  warn: ${w}`);
+        log(`  found ${jobs.length} job(s)`);
+        console.log(JSON.stringify({ slug, jobCount: jobs.length, jobs, warnings }, null, 2));
       } catch (err) {
         log(`  FAILED: ${(err as Error).message}`);
         process.exitCode = 1;

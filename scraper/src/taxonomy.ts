@@ -91,7 +91,8 @@ function sameSite(a: URL, b: URL): boolean {
 
 /**
  * Make a job URL absolute and keep it only if it's on the careers page's site
- * or was linked from the careers page. Anything else falls back to careersUrl.
+ * (domain or subdomain) or on a host the careers page links to (embedded job
+ * boards). Anything else falls back to careersUrl.
  */
 export function resolveJobUrl(
   url: string | null | undefined,
@@ -109,15 +110,15 @@ export function resolveJobUrl(
     return { url: careersUrl, warning: `non-http url "${url}"` };
   }
   const href = abs.href;
-  const linked = pageLinks.some((l) => {
+  const linkedHost = pageLinks.some((l) => {
     try {
-      return new URL(l).href === href;
+      return new URL(l).hostname === abs.hostname;
     } catch {
       return false;
     }
   });
-  if (linked || sameSite(abs, new URL(careersUrl))) return { url: href };
-  return { url: careersUrl, warning: `url not on careers site or page links: ${href}` };
+  if (linkedHost || sameSite(abs, new URL(careersUrl))) return { url: href };
+  return { url: careersUrl, warning: `url not on careers site or a host it links to: ${href}` };
 }
 
 /** Collapse whitespace and lowercase, for duplicate detection. */
