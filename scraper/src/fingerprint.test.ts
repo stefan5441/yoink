@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { fingerprintJobs, jobKey, normalizeUrl } from "./fingerprint.js";
 
@@ -37,13 +38,29 @@ describe("fingerprintJobs", () => {
     expect(a).toBe(b);
   });
 
-  it("differs by company, title, location and job-specific url", () => {
+  it("differs by company, title and job-specific url", () => {
     const base = { title: "Dev", url: "https://acme.si/careers/1", listedLocation: "Ljubljana" };
     const [a] = fp([base]);
     expect(fp([base], "other")[0]).not.toBe(a);
     expect(fp([{ ...base, title: "Dev 2" }])[0]).not.toBe(a);
-    expect(fp([{ ...base, listedLocation: "Maribor" }])[0]).not.toBe(a);
     expect(fp([{ ...base, url: "https://acme.si/careers/2" }])[0]).not.toBe(a);
+  });
+
+  it("ignores the location when the url is job-specific", () => {
+    const base = { title: "Dev", url: "https://acme.si/careers/1", listedLocation: "Ljubljana" };
+    const [a] = fp([base]);
+    expect(fp([{ ...base, listedLocation: "Ljubljana, Slovenia" }])[0]).toBe(a);
+    expect(fp([{ ...base, listedLocation: null }])[0]).toBe(a);
+  });
+
+  it("uses the location when there is no job-specific url", () => {
+    const [a] = fp([{ title: "Dev", url: careers, listedLocation: "Ljubljana" }]);
+    expect(fp([{ title: "Dev", url: careers, listedLocation: "Maribor" }])[0]).not.toBe(a);
+  });
+
+  it("keeps the earlier formula when there is no job-specific url", () => {
+    const old = createHash("sha256").update(["acme", jobKey("Dev", "Ljubljana"), ""].join("\n")).digest("hex").slice(0, 32);
+    expect(fp([{ title: "Dev", url: careers, listedLocation: "Ljubljana" }])[0]).toBe(old);
   });
 
   it("ignores the url when it is the careers page", () => {

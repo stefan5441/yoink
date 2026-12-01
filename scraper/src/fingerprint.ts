@@ -1,6 +1,7 @@
 // Job identity (design.md, "Job identity (fingerprint)"): a hash of the
-// company, the normalized title, the listed location and the normalized URL,
-// the URL only when it is job-specific.
+// company, the normalized title and the normalized URL when the URL is
+// job-specific; the company, the normalized title and the listed location
+// when it isn't.
 
 import { createHash } from "node:crypto";
 import { normalizeTitle } from "./taxonomy.js";
@@ -44,9 +45,26 @@ export function jobKey(title: string, listedLocation: string | null | undefined)
 
 export type FingerprintInput = { title: string; url: string; listedLocation: string | null };
 
+const hash = (parts: string[]) => createHash("sha256").update(parts.join("\n")).digest("hex").slice(0, 32);
+
 /**
- * Fingerprints for one list run's jobs, in the same order. A URL counts only
- * when it is job-specific: not the careers page itself and not shared with
+ * One job's fingerprint. With a job-specific URL (already normalized) the URL
+ * identifies the job and the listed location is ignored, so a reworded
+ * location keeps the same row. Without one, the listed location stands in.
+ */
+export function jobFingerprint(
+  slug: string,
+  title: string,
+  listedLocation: string | null | undefined,
+  specificUrl: string | null,
+): string {
+  if (specificUrl !== null) return hash([slug, normalizeTitle(title), specificUrl]);
+  return hash([slug, jobKey(title, listedLocation), ""]);
+}
+
+/**
+ * Fingerprints for one list run's jobs, in the same order. A URL is
+ * job-specific when it is not the careers page itself and not shared with
  * another job on the same page.
  */
 export function fingerprintJobs(slug: string, careersUrl: string, jobs: readonly FingerprintInput[]): string[] {
@@ -57,7 +75,6 @@ export function fingerprintJobs(slug: string, careersUrl: string, jobs: readonly
   return jobs.map((job, i) => {
     const url = urls[i];
     const specific = url !== careers && counts.get(url) === 1;
-    const input = [slug, jobKey(job.title, job.listedLocation), specific ? url : ""].join("\n");
-    return createHash("sha256").update(input).digest("hex").slice(0, 32);
+    return jobFingerprint(slug, job.title, job.listedLocation, specific ? url : null);
   });
 }

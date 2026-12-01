@@ -240,7 +240,10 @@ No job is ever deleted. Status changes only through these rules, and the three t
 
 ### Job identity (fingerprint)
 
-A job's fingerprint is a hash of the company, the normalized title (Unicode NFC, whitespace collapsed, lowercased), the city from `listedLocation` (lowercased, empty if none), and the normalized URL **only when the URL is job-specific**.
+A job's fingerprint is a hash of:
+
+- **with a job-specific URL:** the company, the normalized title (Unicode NFC, whitespace collapsed, lowercased) and the normalized URL. The location is left out, so a reworded `listedLocation` keeps the same row.
+- **without one:** the company, the normalized title and `listedLocation` (the whole text, normalized the same way; empty if none).
 
 A URL is job-specific when it isn't the careers page itself and no other job on the same page shares it. Normalizing means lowercasing the host, dropping `www.`, a trailing slash and tracking parameters (`utm_*`, `gclid`, `fbclid`), and keeping the path, other query parameters and the fragment (e.g. `#op-123`).
 

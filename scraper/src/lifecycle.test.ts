@@ -133,6 +133,16 @@ describe("planListRun", () => {
     expect(plan.stats).toMatchObject({ urlChanged: 1, new: 0, closed: 0 });
   });
 
+  it("keeps the row when only the listed location of a job-specific URL changes", () => {
+    const [before] = listing({ title: "Dev", url: "https://acme.si/careers/1", listedLocation: "Ljubljana" });
+    const [after] = listing({ title: "Dev", url: "https://acme.si/careers/1", listedLocation: "Ljubljana, Slovenia" });
+    const job = row(before);
+    const plan = planListRun({ existing: [job], listed: [after], now });
+    expect(plan.creates).toEqual([]);
+    expect(updateFor(plan, job.id)).toEqual({ listedLocation: "Ljubljana, Slovenia", status: "OPEN", missedRuns: 0, lastSeenAt: now });
+    expect(plan.stats).toMatchObject({ seen: 1, new: 0, closed: 0, urlChanged: 0 });
+  });
+
   it("doesn't apply the URL-change fallback when it is ambiguous", () => {
     const [a, b] = listing({ title: "Dev", url: "https://acme.si/careers/1" }, { title: "Dev", url: "https://acme.si/careers/2" });
     const [c] = listing({ title: "Dev", url: "https://acme.si/careers/3" });
