@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "scrape": "tsx src/scrape.ts",
     "scrape:list": "tsx src/scrape-list.ts",
     "scrape:detail": "tsx src/scrape-detail.ts",
     "db:migrate": "prisma migrate dev",

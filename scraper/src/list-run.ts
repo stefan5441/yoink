@@ -1,0 +1,151 @@
+// List stage with the database (design.md steps 1-7): sync companies.yaml,
+// render the careers page, check the page hash, find jobs, apply the
+// lifecycle and record a ScrapeRun.
+
+import type { Browser } from "playwright";
+import { log, type Company } from "./config.js";
+import type { PrismaClient } from "./db.js";
+import { adSource } from "./detail-resolve.js";
+import { fingerprintJobs } from "./fingerprint.js";
+import { isFailedRun, planListRun, planUnchangedRun, type ExistingJob, type JobUpdateData, type ListRunPlan, type RunStats } from "./lifecycle.js";
+import { findJobs } from "./list-extract.js";
+import { pageHash } from "./page-hash.js";
+import { renderListPage, type OpenListPage } from "./render.js";
+
+export type RunStatus = "unchanged" | "updated" | "failed" | "empty";
+
+export type ListRunResult = {
+  runId: number;
+  status: RunStatus;
+  found: number;
+  stats: RunStats;
+  error?: string;
+  /** The rendered list page, kept open only while the company has pending same-page (anchor) jobs. */
+  listPage: OpenListPage | null;
+};
+
+const EMPTY_STATS: RunStats = { seen: 0, new: 0, reopened: 0, urlChanged: 0, closed: 0 };
+
+/**
+ * Syncs companies.yaml into Company (upsert by slug). Companies no longer in
+ * the yaml are disabled, never deleted. Returns slug → id.
+ */
+export async function syncCompanies(db: PrismaClient, companies: readonly Company[]): Promise<Map<string, number>> {
+  const ids = new Map<string, number>();
+  for (const c of companies) {
+    const data = { name: c.name, careersUrl: c.careersUrl, enabled: c.enabled };
+    const row = await db.company.upsert({ where: { slug: c.slug }, create: { slug: c.slug, ...data }, update: data });
+    ids.set(c.slug, row.id);
+  }
+  await db.company.updateMany({ where: { slug: { notIn: companies.map((c) => c.slug) } }, data: { enabled: false } });
+  return ids;
+}
+
+/** Applies a lifecycle plan (and the new page hash, if any) in one transaction. */
+async function applyPlan(db: PrismaClient, companyId: number, plan: ListRunPlan, newHash: string | null) {
+  // Many rows get the same update (e.g. "seen now"): one updateMany per distinct change.
+  const groups = new Map<string, { data: JobUpdateData; ids: number[] }>();
+  for (const u of plan.updates) {
+    const key = JSON.stringify(u.data);
+    const group = groups.get(key) ?? { data: u.data, ids: [] };
+    group.ids.push(u.id);
+    groups.set(key, group);
+  }
+  await db.$transaction(
+    async (tx) => {
+      if (plan.creates.length) await tx.job.createMany({ data: plan.creates.map((c) => ({ ...c, companyId })) });
+      for (const { data, ids } of groups.values()) await tx.job.updateMany({ where: { id: { in: ids } }, data });
+      if (newHash) await tx.pageSnapshot.create({ data: { companyId, contentHash: newHash } });
+    },
+    { maxWait: 10_000, timeout: 60_000 },
+  );
+}
+
+async function loadJobs(db: PrismaClient, companyId: number): Promise<ExistingJob[]> {
+  return db.job.findMany({
+    where: { companyId },
+    select: {
+      id: true,
+      fingerprint: true,
+      title: true,
+      url: true,
+      listedLocation: true,
+      status: true,
+      missedRuns: true,
+      firstSeenAt: true,
+      closedAt: true,
+    },
+  });
+}
+
+/** Whether the company has pending jobs whose ad is a section of the list page. */
+async function hasPendingAnchorJobs(db: PrismaClient, companyId: number, careersUrl: string): Promise<boolean> {
+  const pending = await db.job.findMany({
+    where: { companyId, detailStatus: "PENDING", detailAttempts: { lt: 3 } },
+    select: { url: true },
+  });
+  return pending.some((j) => adSource(j.url, careersUrl) === "anchor");
+}
+
+/** Runs the list stage for one company and records its ScrapeRun. Never throws for page or LLM errors. */
+export async function runListStage(
+  db: PrismaClient,
+  browser: Browser,
+  company: Company,
+  companyId: number,
+): Promise<ListRunResult> {
+  const startedAt = new Date();
+  let listPage: OpenListPage | null = null;
+  let result: Omit<ListRunResult, "runId" | "listPage">;
+  try {
+    listPage = await renderListPage(browser, company.careersUrl, { ...company, keepOpen: true });
+    const hash = pageHash(listPage.text, listPage.links);
+    log(`  rendered ${listPage.text.length} chars, ${listPage.links.length} links`);
+    const last = await db.pageSnapshot.findFirst({ where: { companyId }, orderBy: { id: "desc" } });
+    const existing = await loadJobs(db, companyId);
+    const now = new Date();
+
+    if (last?.contentHash === hash) {
+      log("  page unchanged since the last run");
+      const plan = planUnchangedRun({ existing, now });
+      await applyPlan(db, companyId, plan, null);
+      result = { status: "unchanged", found: plan.stats.seen, stats: plan.stats };
+    } else {
+      const fixture = { slug: company.slug, url: company.careersUrl, fetchedAt: now.toISOString(), text: listPage.text, links: listPage.links };
+      const { jobs, warnings } = await findJobs(company, fixture);
+      for (const w of warnings) log(`  warn: ${w}`);
+      log(`  found ${jobs.length} job(s)`);
+      const openCount = existing.filter((j) => j.status !== "CLOSED").length;
+      if (isFailedRun(openCount, jobs.length)) {
+        throw new Error(`job count fell from ${openCount} to 0; keeping the old jobs open`);
+      }
+      const fps = fingerprintJobs(company.slug, company.careersUrl, jobs);
+      const plan = planListRun({ existing, listed: jobs.map((j, i) => ({ ...j, fingerprint: fps[i] })), now });
+      await applyPlan(db, companyId, plan, hash);
+      result = { status: jobs.length === 0 ? "empty" : "updated", found: jobs.length, stats: plan.stats };
+    }
+  } catch (err) {
+    const error = (err as Error).message;
+    log(`  FAILED: ${error}`);
+    result = { status: "failed", found: 0, stats: EMPTY_STATS, error };
+  }
+
+  if (listPage && (result.status === "failed" || !(await hasPendingAnchorJobs(db, companyId, company.careersUrl)))) {
+    await listPage.close();
+    listPage = null;
+  }
+  const run = await db.scrapeRun.create({
+    data: {
+      companyId,
+      startedAt,
+      status: result.status,
+      jobsFound: result.found,
+      jobsNew: result.stats.new,
+      jobsClosed: result.stats.closed,
+      detailsDone: 0,
+      detailsFailed: 0,
+      error: result.error ?? null,
+    },
+  });
+  return { ...result, runId: run.id, listPage };
+}
