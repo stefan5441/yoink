@@ -1,6 +1,7 @@
 // List stage step 4 (design.md): the change check. The hash covers the
 // combined text and links of all list pages, normalized so that relative
-// dates ("posted 3 days ago", "pred 3 dnevi") don't count as a change.
+// dates ("posted 3 days ago", "pred 3 dnevi") and clock times ("Last update:
+// 21:10:34") don't count as a change.
 
 import { createHash } from "node:crypto";
 import type { Link } from "./list-fixture.js";
@@ -18,6 +19,8 @@ const RELATIVE_DATES = [
   re(`${B}(?:objavljeno\\s+)?pred\\s+(?:\\d+\\+?|enim|eno|dvema|tremi|štirimi|nekaj)\\s+(?:sekund|minut|ur|dn|dnev|ted|mesec|let)\\p{L}*`),
   // "danes", "včeraj"
   re(`${B}(?:objavljeno\\s+)?(?:danes|včeraj)${E}`),
+  // clock times, e.g. "Last update: 21:10:34" (changes on every load)
+  re(`${B}\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s?[ap]\\.?m\\.?)?${E}`),
 ];
 
 /** Strips relative dates and collapses whitespace. */

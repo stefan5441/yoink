@@ -16,6 +16,11 @@ describe("normalizeForHash", () => {
     }
   });
 
+  it("strips clock times", () => {
+    expect(normalizeForHash("Last update: 21:10:34 45 open positions")).toBe("Last update: 45 open positions");
+    expect(normalizeForHash("Updated 9:05 pm")).toBe("Updated");
+  });
+
   it("keeps words that only contain those words", () => {
     expect(normalizeForHash("Todays weekday Ago")).toBe("Todays weekday Ago");
   });
