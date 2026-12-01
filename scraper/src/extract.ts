@@ -29,6 +29,8 @@ import {
 
 export const SCRAPER_DIR = path.resolve(import.meta.dirname, "..");
 const REPO_DIR = path.resolve(SCRAPER_DIR, "..");
+// Scratch fixtures, overwritten on every fetch. Never point this at eval/fixtures/,
+// which holds the frozen eval inputs (see src/eval-add.ts).
 const FIXTURES_DIR = path.join(SCRAPER_DIR, "fixtures");
 const USER_AGENT = "JobBot/1.0 (+https://yoink.netlify.app/bot)";
 const NAV_TIMEOUT_MS = 45_000;

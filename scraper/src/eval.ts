@@ -1,17 +1,19 @@
-// Extraction eval: runs LLM extraction on saved fixtures and compares the
-// result with hand-labeled jobs in eval/expected/<slug>.json.
+// Extraction eval: runs LLM extraction on the frozen fixtures in
+// eval/fixtures/<slug>.txt and compares the result with hand-labeled jobs in
+// eval/expected/<slug>.json. It never reads scraper/fixtures/, which
+// pnpm extract overwrites; add new eval cases with pnpm eval:add <slug>.
 //
 //   pnpm eval            all companies that have an expected file
 //   pnpm eval celtra     just these slugs
 //
-// Labels still set to "TODO" are skipped and counted as unlabeled.
+// Labels still set to "TODO" are skipped and counted as unlabeled. A job whose
+// title is still "TODO" (the eval:add template) is ignored entirely.
 
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import {
   SCRAPER_DIR,
   extractJobs,
-  fixturePath,
   loadCompanies,
   loadEnv,
   parseFixture,
@@ -20,6 +22,7 @@ import {
 import { CATEGORIES, normalizeTitle, type Category } from "./taxonomy.js";
 
 const EXPECTED_DIR = path.join(SCRAPER_DIR, "eval", "expected");
+const EVAL_FIXTURES_DIR = path.join(SCRAPER_DIR, "eval", "fixtures");
 const TODO = "TODO";
 
 type Todo = typeof TODO;
@@ -134,13 +137,18 @@ async function main() {
     let fixtureRaw: string;
     try {
       expected = JSON.parse(await readFile(path.join(EXPECTED_DIR, `${slug}.json`), "utf8"));
-      fixtureRaw = await readFile(fixturePath(slug), "utf8");
+      expected.jobs = expected.jobs.filter((j) => j.title !== TODO);
+      fixtureRaw = await readFile(path.join(EVAL_FIXTURES_DIR, `${slug}.txt`), "utf8");
     } catch (err) {
       console.log(`[${slug}] skipped: ${(err as Error).message}`);
       continue;
     }
+    if (expected.jobs.length === 0) {
+      console.log(`[${slug}] skipped: no jobs listed in the expected file yet`);
+      continue;
+    }
 
-    console.error(`[${slug}] extracting from fixture`);
+    console.error(`[${slug}] extracting from eval fixture`);
     const { jobs: actual } = await extractJobs(company, parseFixture(fixtureRaw));
     const { pairs, missing, extra } = matchJobs(expected.jobs, actual);
     expectedCount += expected.jobs.length;
