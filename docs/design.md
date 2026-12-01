@@ -105,6 +105,7 @@ Five tables. Companies live in `scraper/companies.yaml` and are synced to the da
   name: Celtra
   careersUrl: https://celtra.com/careers
   enabled: true
+  maxPages: 20 # optional, default 20: list pages or "Load more" batches to read
 ```
 
 ```prisma
@@ -189,7 +190,7 @@ One generic pipeline for every company, no per-site code. If a page truly needs 
 ### List stage (daily, every company)
 
 1. **Load config.** Sync `companies.yaml` into `Company`.
-2. **Render.** Open the careers URL in Playwright. Remove cookie banners, wait until the page settles, then expand the list: click "Load more" / "Show all" / next-page buttons and scroll, until no new links appear (max 10 rounds). Collect the visible text of the main content plus every link (`text`, `href`), without nav or footer.
+2. **Render.** Open the careers URL in Playwright. Remove cookie banners, wait until the page settles, then expand the list: click "Load more" / "Show all" / next-page buttons and scroll, until no new links appear (at most `maxPages` pages or batches: 20 by default, configurable per company in `companies.yaml`). Collect the visible text of the main content plus every link (`text`, `href`), without nav or footer.
 3. **Embedded job boards.** If the jobs live in an iframe (many careers pages embed a widget), read the iframe's content the same way. This is still the careers page as a visitor sees it, not an ATS API.
 4. **Change check.** Normalize the text and link list (collapse whitespace, strip relative dates like "posted 3 days ago") and hash it. If it matches the last `PageSnapshot`: record `unchanged`, extend `lastSeenAt` on that company's open jobs, skip to the next company.
 5. **Find jobs.** Send the text and links to the LLM: `{ jobs: [{ title, url, listedLocation | null }] }`. The prompt asks only for real job openings, each with the link that opens that job. Not jobs: open applications, talent networks and "send us your CV" blocks, including role-specific ones like "Senior ML Engineer - Open Application" or "Join our Software Engineer Talent Network"; blog posts; department pages. If a job has no own link, `url` is the careers page plus the job's anchor if there is one.

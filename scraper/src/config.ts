@@ -13,13 +13,22 @@ export const USER_AGENT = "JobBot/1.0 (+https://yoink.netlify.app/bot)";
 
 export const log = (...args: unknown[]) => console.error(...args);
 
-export type Company = { slug: string; name: string; careersUrl: string; enabled: boolean };
+/** Default for companies.yaml maxPages: list pages or "Load more" batches read per careers page. */
+export const DEFAULT_MAX_PAGES = 20;
+
+export type Company = { slug: string; name: string; careersUrl: string; enabled: boolean; maxPages: number };
 
 export async function loadCompanies(): Promise<Company[]> {
   const raw = await readFile(path.join(SCRAPER_DIR, "companies.yaml"), "utf8");
-  const list = parseYaml(raw) as Company[];
+  const list = parseYaml(raw) as (Omit<Company, "maxPages"> & { maxPages?: unknown })[];
   if (!Array.isArray(list)) throw new Error("companies.yaml must be a list");
-  return list;
+  return list.map((c) => {
+    const maxPages = c.maxPages ?? DEFAULT_MAX_PAGES;
+    if (!Number.isInteger(maxPages) || (maxPages as number) < 1) {
+      throw new Error(`companies.yaml: ${c.slug}: maxPages must be a whole number of at least 1`);
+    }
+    return { ...c, maxPages: maxPages as number };
+  });
 }
 
 /** Looks up slugs in companies.yaml; exits with a usage error on unknown ones. */

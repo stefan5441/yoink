@@ -1,5 +1,6 @@
 # One entry per company. careersUrl = the page listing the open jobs.
 # Set enabled: false to pause a company (or when a company asks to be removed).
+# Optional maxPages (default 20): how many list pages or "Load more" batches to read.
 
 - slug: example-company
   name: Example Company

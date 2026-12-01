@@ -1,6 +1,6 @@
 // Renders a careers list page the way a visitor sees it: accepts or removes the
 // cookie banner, expands the list (Load more / Show all, next page, scroll)
-// for up to MAX_ROUNDS rounds until nothing new appears, and collects the main
+// up to maxPages pages or batches until nothing new appears, and collects the main
 // content text plus links of the page and of any embedded job-board iframes.
 
 import type { Browser, Frame, Page } from "playwright";
@@ -9,7 +9,6 @@ import { USER_AGENT, log } from "./config.js";
 import type { Link } from "./list-fixture.js";
 
 const NAV_TIMEOUT_MS = 45_000;
-const MAX_ROUNDS = 10;
 const MIN_FRAME_TEXT = 50;
 
 // ---------- robots.txt ----------
@@ -305,7 +304,7 @@ async function expandOnce(page: Page): Promise<Action> {
   return { kind: "scroll", label: "scroll" };
 }
 
-async function renderOnce(browser: Browser, url: string): Promise<{ text: string; links: Link[] }> {
+async function renderOnce(browser: Browser, url: string, maxPages: number): Promise<{ text: string; links: Link[] }> {
   const context = await browser.newContext({
     userAgent: USER_AGENT,
     viewport: { width: 1366, height: 900 },
@@ -329,7 +328,9 @@ async function renderOnce(browser: Browser, url: string): Promise<{ text: string
     const pages: Snapshot[] = [];
     let current = await snapshot(page);
     const seen = new Set(current.links.map((l) => l.url));
-    for (let round = 1; round <= MAX_ROUNDS; round++) {
+    // The initial load is the first page; each round loads at most one more.
+    const maxRounds = maxPages - 1;
+    for (let round = 1; round <= maxRounds; round++) {
       const action = await expandOnce(page);
       await settle(page);
       if (action.kind === "next") await handleCookies(page);
@@ -346,7 +347,7 @@ async function renderOnce(browser: Browser, url: string): Promise<{ text: string
       if (!appended) pages.push(current);
       current = next;
       for (const l of next.links) seen.add(l.url);
-      if (round === MAX_ROUNDS) log(`  stopped after ${MAX_ROUNDS} rounds; the list may be longer`);
+      if (round === maxRounds) log(`  stopped at maxPages (${maxPages}); the list may be longer`);
     }
     pages.push(current);
 
@@ -362,12 +363,16 @@ async function renderOnce(browser: Browser, url: string): Promise<{ text: string
 }
 
 /** Renders a careers page (robots.txt checked, one retry on failure). */
-export async function renderListPage(browser: Browser, url: string): Promise<{ text: string; links: Link[] }> {
+export async function renderListPage(
+  browser: Browser,
+  url: string,
+  maxPages: number,
+): Promise<{ text: string; links: Link[] }> {
   if (!(await isAllowedByRobots(url))) throw new Error(`robots.txt disallows ${url} for JobBot`);
   try {
-    return await renderOnce(browser, url);
+    return await renderOnce(browser, url, maxPages);
   } catch (err) {
     log(`  render failed (${(err as Error).message}), retrying once`);
-    return await renderOnce(browser, url);
+    return await renderOnce(browser, url, maxPages);
   }
 }
