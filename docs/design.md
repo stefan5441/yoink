@@ -59,7 +59,7 @@ No server is needed. Each part runs on a free tier, and the only ongoing cost is
 
 | Part     | Runs on                                                                     | Free-tier fit                                                                                                                            |
 | -------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Scraper  | GitHub Actions, scheduled workflow, daily at 05:00                          | Private repo: 2,000 free minutes a month on GitHub Free. Normal days: list stage ~10–15 min + detail stage for 30–100 new jobs ~5–10 min |
+| Scraper  | GitHub Actions, scheduled workflow, daily at 04:00 UTC                      | Private repo: 2,000 free minutes a month on GitHub Free. Normal days: list stage ~10–15 min + detail stage for 30–100 new jobs ~5–10 min |
 | Database | Neon Postgres via Prisma                                                    | 1 GB storage and 100 CU-hours per project a month; scales to zero after 5 min idle                                                       |
 | Website  | Next.js on Netlify, at `yoink.netlify.app`                                  | Free plan; pages are cached, so the database is barely touched                                                                           |
 | LLM      | `claude-haiku-5-5` via the Vercel AI SDK (`generateText` + `Output.object`) | Changed list pages (~5–15 calls) + new jobs (~30–100 calls) a day: cents                                                                 |

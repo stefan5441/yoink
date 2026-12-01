@@ -54,7 +54,7 @@ The first prototype classified jobs from list pages, which don't contain the inf
 ## Phase 1d — Daily run
 
 - Backfill once locally: `pnpm scrape` on all 20 companies.
-- GitHub Actions workflow (daily, 05:00), secrets, job summary, failure alerts.
+- GitHub Actions workflow (daily, 04:00 UTC, plus manual trigger), secrets, job summary, failure alerts.
 - Run it manually a few times, then turn on the schedule.
 
 ## Phase 2 — Site (fresh Claude Code session)
