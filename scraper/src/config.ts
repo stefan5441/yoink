@@ -82,3 +82,7 @@ export function loadEnv() {
 export function listFixturePath(slug: string) {
   return path.join(FIXTURES_DIR, "list", `${slug}.txt`);
 }
+
+export function detailFixtureDir(slug: string) {
+  return path.join(FIXTURES_DIR, "detail", slug);
+}
