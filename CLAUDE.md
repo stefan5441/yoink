@@ -30,6 +30,5 @@ Scraping has two stages: a daily **list stage** that only finds jobs on each car
 docs/          design.md, build-plan.md
 scraper/       companies.yaml, src/
   fixtures/    scratch output of scrape runs (list/<slug>.txt, detail/<slug>/<id>.txt), gitignored
-  eval/        frozen, committed eval inputs + hand labels (list/, detail/)
 web/           Next.js app (Phase 2)
 ```

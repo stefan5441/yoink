@@ -216,17 +216,6 @@ One generic pipeline for every company, no per-site code. If a page truly needs 
 
 **Re-checking details:** not in v1. A job's details are fetched once. Later, stale jobs could be re-checked.
 
-## Evals
-
-Two evals, both on frozen fixtures committed in `scraper/eval/`, so they test the LLM, not the live web. Neither tests the rendering (Playwright, load more, iframes): check that by comparing a saved list fixture with the live page by hand when adding a company.
-
-| Eval               | Input                                           | Expected (hand-labeled)                                                                 | Measures                                                              |
-| ------------------ | ----------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `pnpm eval:list`   | `eval/list/<slug>.txt` (list-page text + links) | `eval/list/<slug>.expected.json`: every job's title + url + listedLocation              | Recall (found every real job), precision (no fake jobs), correct URLs |
-| `pnpm eval:detail` | `eval/detail/<slug>/<id>.txt` (one ad's text)   | `eval/detail/<slug>/<id>.expected.json`: category, seniority, workMode, city, countries | Per-field accuracy                                                    |
-
-`pnpm eval:add list <slug>` and `pnpm eval:add detail <slug> <jobUrl>` copy the current fixture into the eval folder with a TODO template, and refuse to overwrite. Labels come only from what the fixture text says; if it doesn't say, the answer is `unspecified` / `null`.
-
 ## Job lifecycle
 
 No job is ever deleted. Status changes only through these rules, and the three timestamps keep the full history.
@@ -297,7 +286,7 @@ The main risk is silent breakage. Every run records a `ScrapeRun` per company, a
 
 See `docs/build-plan.md` for the step-by-step version.
 
-1. **Phase 1: scraper.** List stage, detail stage, evals, then database, lifecycle and the daily run, on 20 companies.
+1. **Phase 1: scraper.** List stage, detail stage, then database, lifecycle and the daily run, on 20 companies.
 2. **Phase 2: site.** shadcn/ui list, filters and company pages on Netlify, revalidated by the webhook.
 3. **Phase 3: all 100 companies.** Add the rest in batches of 20.
 4. **Phase 4: extras.** RSS, email digest, Slovenian UI, "suggest a company" form.

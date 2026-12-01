@@ -22,22 +22,20 @@ Working rules for every phase:
 The first prototype classified jobs from list pages, which don't contain the information. Start over:
 
 - Keep: `companies.yaml`, `src/taxonomy.ts` + its tests (categories, group derivation, `resolveLocation`), the pnpm and TypeScript setup.
-- Delete: everything else in `scraper/src`, `scraper/eval`, `scraper/fixtures`.
+- Delete: everything else in `scraper/src` and `scraper/fixtures`.
 
 ## Phase 1a — List stage
 
 - `pnpm scrape:list <slug...>`: render the careers page (cookie banners, load more, pagination, iframes), save `fixtures/list/<slug>.txt`, LLM → `{ title, url, listedLocation }[]`, print JSON.
 - Flags: `--fetch-only` and `--from-fixture`, like before.
-- `pnpm eval:list` + `pnpm eval:add list <slug>`.
-- **Your job:** for 5–10 companies, open the saved fixture next to the live page. Are all jobs in the text? Then label the expected job lists (title + url + location as written).
-- **Done when** recall is 100% and precision ~100% on the eval companies, and every URL opens the right job.
+- Stefan checks results manually against the live pages: for 5–10 companies, the saved fixture and the printed jobs next to the live page.
+- **Done when** on those companies every real job is found, nothing that isn't a job is listed, and every URL opens the right job.
 
 ## Phase 1b — Detail stage
 
 - `pnpm scrape:detail <slug> [--limit N]`: for each job from the list stage, get the ad text (page, same-page section, or PDF), save `fixtures/detail/<slug>/<id>.txt`, LLM → category, seniority, workMode, location, summary. Print JSON.
 - Polite fetching: one request at a time per host, 1–2 s pause.
-- `pnpm eval:detail` + `pnpm eval:add detail <slug> <jobUrl>`.
-- **Your job:** label ~20 ads across different companies and categories, with whatever the ad text actually says.
+- Stefan checks results manually against the live pages: ~20 ads across different companies and categories.
 - **Done when** category is right on ~90%+ and seniority/work mode mistakes are only cases where the ad is genuinely unclear.
 
 ## Phase 1c — Database and lifecycle
@@ -66,7 +64,7 @@ The first prototype classified jobs from list pages, which don't contain the inf
 
 ## Phase 3 — Scale to 100
 
-- Add companies 20 at a time. For each new batch: check list fixtures against live pages, add the tricky ones to the evals.
+- Add companies 20 at a time. For each new batch: Stefan checks results manually against the live pages.
 - **Done when** fewer than 5% of companies fail per run.
 
 ## Phase 4 — Extras

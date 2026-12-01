@@ -8,8 +8,6 @@ export const SCRAPER_DIR = path.resolve(import.meta.dirname, "..");
 export const REPO_DIR = path.resolve(SCRAPER_DIR, "..");
 // Scratch output of scrape runs, overwritten on every fetch and gitignored.
 export const FIXTURES_DIR = path.join(SCRAPER_DIR, "fixtures");
-// Frozen, committed eval inputs and labels. Scrape runs never write here.
-export const EVAL_DIR = path.join(SCRAPER_DIR, "eval");
 
 export const USER_AGENT = "JobBot/1.0 (+https://yoink.netlify.app/bot)";
 
