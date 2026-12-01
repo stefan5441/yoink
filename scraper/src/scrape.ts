@@ -4,9 +4,11 @@
 //   pnpm scrape <slug...>     only these companies
 //
 // List stage for each company, then the detail stage for their pending jobs.
-// One summary line per company on stdout; logs on stderr. Exit code 1 if any
-// company's list run failed.
+// One summary line per company on stdout; logs on stderr. Exit code 1 when an
+// alert rule fires (run-report.ts). With GITHUB_STEP_SUMMARY set, the summary
+// is also written there as Markdown.
 
+import { appendFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 import { companiesBySlug, loadCompanies, loadEnv, log } from "./config.js";
@@ -14,6 +16,10 @@ import { createDb } from "./db.js";
 import { AdFetcher } from "./detail-fetch.js";
 import { runDetailStage, type CompanyContext, type DetailCounts } from "./detail-run.js";
 import { runListStage, syncCompanies, type ListRunResult } from "./list-run.js";
+import { runAlerts, summaryMarkdown, type CompanyReport } from "./run-report.js";
+
+/** ScrapeRuns per company loaded for the "failed N days in a row" rule. */
+const HISTORY_RUNS = 10;
 
 function summaryLine(slug: string, run: ListRunResult, details: DetailCounts, width: number): string {
   const parts = [
@@ -66,7 +72,25 @@ async function main() {
 
     const width = Math.max(...companies.map((c) => c.slug.length), 4);
     for (const [id, ctx] of contexts) console.log(summaryLine(ctx.company.slug, runs.get(id)!, details.get(id)!, width));
-    if ([...runs.values()].some((r) => r.status === "failed")) process.exitCode = 1;
+
+    const reports: CompanyReport[] = [...contexts].map(([id, ctx]) => {
+      const run = runs.get(id)!;
+      return { slug: ctx.company.slug, status: run.status, found: run.found, stats: run.stats, details: details.get(id)!, error: run.error };
+    });
+    const history = [];
+    for (const [id, ctx] of contexts) {
+      const past = await db.scrapeRun.findMany({
+        where: { companyId: id },
+        orderBy: { startedAt: "desc" },
+        take: HISTORY_RUNS,
+        select: { startedAt: true, status: true },
+      });
+      history.push(...past.map((r) => ({ slug: ctx.company.slug, ...r })));
+    }
+    const alerts = runAlerts(reports, history);
+    for (const a of alerts) log(`ALERT: ${a}`);
+    if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summaryMarkdown(reports, alerts));
+    if (alerts.length) process.exitCode = 1;
   } finally {
     for (const ctx of contexts.values()) await ctx.listPage?.close();
     await fetcher.close();
