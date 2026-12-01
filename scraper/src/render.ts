@@ -10,7 +10,7 @@ import robotsParser from "robots-parser";
 import { USER_AGENT, log, type Pagination } from "./config.js";
 import type { Link } from "./list-fixture.js";
 
-const NAV_TIMEOUT_MS = 45_000;
+export const NAV_TIMEOUT_MS = 45_000;
 const MIN_FRAME_TEXT = 50;
 
 // ---------- robots.txt ----------
@@ -287,7 +287,7 @@ export function cleanText(text: string): string {
     .trim();
 }
 
-type Snapshot = { url: string; text: string; links: Link[] };
+export type Snapshot = { url: string; text: string; links: Link[] };
 
 const linkKey = (l: Link) => `${l.text}\u0000${l.url}`;
 
@@ -304,14 +304,14 @@ async function inFrames<T>(page: Page, script: string, accept: (r: T) => boolean
   return null;
 }
 
-async function settle(page: Page) {
+export async function settle(page: Page) {
   await page.waitForTimeout(600);
   await page.waitForLoadState("domcontentloaded").catch(() => {});
   await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => {});
   await page.waitForTimeout(400);
 }
 
-async function handleCookies(page: Page) {
+export async function handleCookies(page: Page) {
   const accepted = await inFrames<string | null>(page, ACCEPT_COOKIES, (r) => r !== null);
   if (accepted) {
     log(`  cookie banner: clicked "${accepted.result}"`);
@@ -321,7 +321,7 @@ async function handleCookies(page: Page) {
   if (removed) log(`  removed ${removed} cookie/consent element(s)`);
 }
 
-async function snapshot(page: Page): Promise<Snapshot> {
+export async function snapshot(page: Page): Promise<Snapshot> {
   const parts: string[] = [];
   const links: Link[] = [];
   for (const frame of page.frames()) {
@@ -516,11 +516,12 @@ async function collectTabs(page: Page, c: Collector, nextSelector: string | unde
   return true;
 }
 
-async function renderOnce(browser: Browser, url: string, opts: RenderOptions): Promise<{ text: string; links: Link[] }> {
+async function renderOnce(browser: Browser, url: string, opts: RenderOptions, keepOpen: boolean): Promise<OpenListPage> {
   const context = await browser.newContext({
     userAgent: USER_AGENT,
     viewport: { width: 1366, height: 900 },
   });
+  let keep = false;
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(NAV_TIMEOUT_MS);
@@ -539,25 +540,43 @@ async function renderOnce(browser: Browser, url: string, opts: RenderOptions): P
     const { nextSelector, urlParam } = opts.pagination;
     if (urlParam) await collectByUrlParam(page, url, urlParam, c);
     else if (!(await collectTabs(page, c, nextSelector))) await collectExpanding(page, c, nextSelector);
-    return c.combined();
+    keep = keepOpen;
+    return { ...c.combined(), page, close: () => context.close() };
   } finally {
-    await context.close();
+    if (!keep) await context.close();
   }
 }
 
 export type RenderOptions = { maxPages: number; pagination: Pagination };
 
+/** A rendered list page whose browser context is still open (see keepOpen). */
+export type OpenListPage = { text: string; links: Link[]; page: Page; close: () => Promise<void> };
+
 /** Renders a careers page (robots.txt checked, one retry on failure). */
+export async function renderListPage(browser: Browser, url: string, opts: RenderOptions): Promise<{ text: string; links: Link[] }>;
+/**
+ * keepOpen: leaves the rendered page open so the detail stage can read
+ * same-page job sections without another request. The caller must close() it.
+ */
 export async function renderListPage(
   browser: Browser,
   url: string,
-  opts: RenderOptions,
-): Promise<{ text: string; links: Link[] }> {
+  opts: RenderOptions & { keepOpen: true },
+): Promise<OpenListPage>;
+export async function renderListPage(
+  browser: Browser,
+  url: string,
+  opts: RenderOptions & { keepOpen?: boolean },
+): Promise<{ text: string; links: Link[] } | OpenListPage> {
   if (!(await isAllowedByRobots(url))) throw new Error(`robots.txt disallows ${url} for JobBot`);
+  const keepOpen = opts.keepOpen ?? false;
+  let rendered: OpenListPage;
   try {
-    return await renderOnce(browser, url, opts);
+    rendered = await renderOnce(browser, url, opts, keepOpen);
   } catch (err) {
     log(`  render failed (${(err as Error).message}), retrying once`);
-    return await renderOnce(browser, url, opts);
+    rendered = await renderOnce(browser, url, opts, keepOpen);
   }
+  if (keepOpen) return rendered;
+  return { text: rendered.text, links: rendered.links };
 }
