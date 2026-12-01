@@ -12,3 +12,6 @@ test-results/
 
 # Fixtures can contain contact details from ads; keep them local
 scraper/fixtures/**/*.txt
+
+# Generated Prisma client (pnpm db:generate)
+scraper/src/generated/

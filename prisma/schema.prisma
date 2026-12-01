@@ -1,0 +1,92 @@
+// The one Prisma schema, shared by /scraper and /web. Source of truth: docs/design.md (Data model).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../scraper/src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum JobStatus {
+  OPEN
+  CLOSED
+  STALE
+}
+
+enum DetailStatus {
+  PENDING
+  DONE
+  FAILED
+  SKIPPED
+}
+
+model Company {
+  id         Int            @id @default(autoincrement())
+  slug       String         @unique
+  name       String
+  careersUrl String
+  enabled    Boolean        @default(true)
+  jobs       Job[]
+  snapshots  PageSnapshot[]
+  runs       ScrapeRun[]
+}
+
+model Job {
+  id             Int     @id @default(autoincrement())
+  companyId      Int
+  company        Company @relation(fields: [companyId], references: [id])
+  fingerprint    String // see "Job identity (fingerprint)"
+  title          String // as published on the careers page
+  url            String // the job's own ad, or the careers page if there is none
+  listedLocation String? // raw location text from the list page, if any
+
+  // filled by the detail stage
+  detailStatus      DetailStatus @default(PENDING)
+  detailAttempts    Int          @default(0)
+  detailFetchedAt   DateTime?
+  group             String? // engineering | design | product | it_ops | business
+  category          String?
+  seniority         String? // student | junior | mid | senior | lead | manager | unspecified
+  workMode          String? // onsite | hybrid | remote | unspecified
+  cities            String[] // as written, e.g. ["Ljubljana", "Maribor"]; empty when unknown
+  countries         String[] // e.g. ["SI"], ["SI","HR"], ["EU"]
+  locationInferred  Boolean      @default(false)
+  inSlovenia        Boolean      @default(false) // result of the location rule; only true rows are shown
+  summary           String? // our own one-liner in English, never copied text
+  classifierVersion Int          @default(0) // CLASSIFIER_VERSION that classified this row; 0 = not classified yet
+
+  // lifecycle
+  status      JobStatus @default(OPEN)
+  missedRuns  Int       @default(0)
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime
+  closedAt    DateTime?
+
+  @@index([companyId, fingerprint])
+  @@index([status, inSlovenia, firstSeenAt])
+  @@index([detailStatus])
+}
+
+model PageSnapshot {
+  id          Int      @id @default(autoincrement())
+  companyId   Int
+  company     Company  @relation(fields: [companyId], references: [id])
+  contentHash String
+  fetchedAt   DateTime @default(now())
+}
+
+model ScrapeRun {
+  id            Int      @id @default(autoincrement())
+  companyId     Int
+  company       Company  @relation(fields: [companyId], references: [id])
+  startedAt     DateTime
+  status        String // unchanged | updated | failed | empty
+  jobsFound     Int
+  jobsNew       Int
+  jobsClosed    Int
+  detailsDone   Int
+  detailsFailed Int
+  error         String?
+}
