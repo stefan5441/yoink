@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "scrape:list": "tsx src/scrape-list.ts",
+    "eval:list": "tsx src/eval-list.ts",
+    "eval:add": "tsx src/eval-add.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
