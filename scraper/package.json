@@ -3,11 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "extract": "tsx src/extract.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "eval": "tsx src/eval.ts",
-    "eval:add": "tsx src/eval-add.ts"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",
