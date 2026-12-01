@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "scrape": "tsx src/scrape.ts",
+    "reclassify": "tsx src/reclassify.ts",
     "scrape:list": "tsx src/scrape-list.ts",
     "scrape:detail": "tsx src/scrape-detail.ts",
     "db:migrate": "prisma migrate dev",
