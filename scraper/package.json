@@ -6,7 +6,8 @@
     "extract": "tsx src/extract.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "eval": "tsx src/eval.ts"
+    "eval": "tsx src/eval.ts",
+    "eval:add": "tsx src/eval-add.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.112",
