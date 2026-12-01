@@ -12,7 +12,9 @@ import { CATEGORIES, CATEGORY_IDS, GROUPS, SENIORITIES, WORK_MODES } from "./tax
 const MAX_AD_CHARS = 40_000;
 
 const LocationSchema = z.object({
-  city: z.string().nullable().describe("City as written (e.g. Ljubljana, Maribor). null if none is given."),
+  cities: z
+    .array(z.string())
+    .describe('Each city as written, one per entry: "Ljubljana, Maribor" → ["Ljubljana", "Maribor"]. Empty if none is given.'),
   countries: z
     .array(z.string())
     .describe('ISO 3166-1 alpha-2 codes, e.g. ["SI"], ["SI","HR"]. "EU" for EU- or Europe-wide remote.'),
@@ -23,7 +25,7 @@ const ClassificationSchema = z.object({
   seniority: z.enum(SENIORITIES),
   workMode: z.enum(WORK_MODES),
   location: LocationSchema.nullable().describe("Where this job is based, according to the ad. null if the ad doesn't say."),
-  listedLocationParsed: LocationSchema.nullable().describe("LISTED LOCATION turned into city and countries. null if it is empty."),
+  listedLocationParsed: LocationSchema.nullable().describe("LISTED LOCATION turned into cities and countries. null if it is empty."),
   summary: z.string().describe("Our own one-line English summary of the role, at most 15 words."),
 });
 
@@ -65,9 +67,9 @@ seniority: student | junior | mid | senior | lead | manager | unspecified.
 
 workMode: onsite | hybrid | remote | unspecified. Only from what the ad says about where the work happens (e.g. "hybrid", "2 days in the office", "fully remote", "delo od doma", "on-site in Ljubljana"). A city alone doesn't mean onsite. Otherwise unspecified.
 
-location: where this job is based according to the ad. Only the job's own location; never the company's office list, headquarters address, footer or a list of all offices. "Remote, Slovenia" → city null, ["SI"]. "Remote within the EU" or "anywhere in Europe" → ["EU"]. A job open in several places lists all their countries. null if the ad doesn't say where the job is.
+location: where this job is based according to the ad. Only the job's own location; never the company's office list, headquarters address, footer or a list of all offices. A job in several cities lists each one: "Ljubljana, Maribor" → cities ["Ljubljana", "Maribor"]. "Remote, Slovenia" → cities [], countries ["SI"]. "Remote within the EU" or "anywhere in Europe" → ["EU"]. A job open in several places lists all their countries. null if the ad doesn't say where the job is.
 
-listedLocationParsed: the LISTED LOCATION text (from the careers list page) as city and countries, the same way. null if it is empty.
+listedLocationParsed: the LISTED LOCATION text (from the careers list page) as cities and countries, the same way. null if it is empty.
 
 summary: one plain English sentence in your own words saying what the role does, at most 15 words, e.g. "Builds and runs the Kubernetes platform behind the company's ad products." Never copy sentences from the ad. Never include names, email addresses, phone numbers or other contact details, salaries, or how to apply.`;
 

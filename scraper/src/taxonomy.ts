@@ -68,18 +68,20 @@ export function isInSlovenia(countries: readonly string[]): boolean {
 /**
  * Location default: every tracked company is Slovenian, so a job without a
  * job-specific location is assumed to be in Slovenia and flagged as inferred.
- * An inferred location never carries a city.
+ * An inferred location never carries cities. A job can be in several cities
+ * ("Ljubljana, Maribor"); cities is empty when unknown.
  */
 export function resolveLocation(input: {
-  city: string | null | undefined;
+  cities: readonly string[];
   countries: readonly string[];
   locationInferred: boolean;
-}): { city: string | null; countries: string[]; locationInferred: boolean } {
+}): { cities: string[]; countries: string[]; locationInferred: boolean } {
   const countries = [...new Set(input.countries.map((c) => c.trim().toUpperCase()).filter(Boolean))];
   if (input.locationInferred || countries.length === 0) {
-    return { city: null, countries: ["SI"], locationInferred: true };
+    return { cities: [], countries: ["SI"], locationInferred: true };
   }
-  return { city: input.city?.trim() || null, countries, locationInferred: false };
+  const cities = [...new Set(input.cities.map((c) => c.replace(/\s+/g, " ").trim()).filter(Boolean))];
+  return { cities, countries, locationInferred: false };
 }
 
 function sameSite(a: URL, b: URL): boolean {

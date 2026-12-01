@@ -43,7 +43,7 @@ companies.yaml ──► LIST STAGE (daily, every company)
                    DETAIL STAGE (once per job, on first sight)
                      Playwright opens the job's own page (or its section / PDF)
                      LLM classifies from the full ad: category, seniority,
-                     workMode, city, countries, summary
+                     workMode, cities, countries, summary
                           │
                           ▼
                     Neon Postgres ──reads──► Next.js site (Netlify, cached pages)
@@ -94,7 +94,7 @@ Every job gets one group, one category, a seniority, a work mode and a location.
 
 **Location rule:** a job is shown only if Slovenia is one of its locations. "Remote, Slovenia" is shown. "Remote (EU)" from a Slovenian company is shown for now, and may be removed later if it adds clutter. Jobs located only abroad are stored but never shown.
 
-**Location priority** (pure function `resolveLocation`, unit-tested): the detail page's job location wins, then the list page's `listedLocation`, then the default `countries = ["SI"]`, `locationInferred = true`, no city. Office lists, footers and a page-wide address never count as a job's location.
+**Location priority** (pure function `resolveLocation`, unit-tested): the detail page's job location wins, then the list page's `listedLocation`, then the default `countries = ["SI"]`, `locationInferred = true`, no cities. Office lists, footers and a page-wide address never count as a job's location.
 
 ## Data model
 
@@ -143,7 +143,7 @@ model Job {
   category         String?
   seniority        String?      // student | junior | mid | senior | lead | manager | unspecified
   workMode         String?      // onsite | hybrid | remote | unspecified
-  city             String?
+  cities           String[]     // as written, e.g. ["Ljubljana", "Maribor"]; empty when unknown
   countries        String[]     // e.g. ["SI"], ["SI","HR"], ["EU"]
   locationInferred Boolean      @default(false)
   inSlovenia       Boolean      @default(false) // result of the location rule; only true rows are shown
@@ -212,7 +212,7 @@ One generic pipeline for every company, no per-site code. If a page truly needs 
    - **Same-page anchor** (e.g. Celtra's `#op-123`): use that job's section of the list page; if the section is collapsed, click it open first. No extra request.
    - **PDF:** download it and extract the text.
    - Requests to the same host run one at a time with a 1–2 s pause.
-10. **Classify.** Send the title, `listedLocation` and the ad text to the LLM: `{ category, seniority, workMode, location: { city, countries } | null, summary }`. The prompt holds the taxonomy, the classification rules and the location rule, and forbids contact details.
+10. **Classify.** Send the title, `listedLocation` and the ad text to the LLM: `{ category, seniority, workMode, location: { cities, countries } | null, summary }`. The prompt holds the taxonomy, the classification rules and the location rule, and forbids contact details.
 11. **Resolve and save.** Derive `group` from `category`, run `resolveLocation`, set `inSlovenia`, set `detailStatus = DONE` and `detailFetchedAt`.
 12. **Failures.** On a fetch or LLM error, increase `detailAttempts`; the job is retried on the next run. After 3 failed attempts: `detailStatus = FAILED`, and the job is classified from its title and `listedLocation` alone, so it still appears on the site.
 
@@ -263,9 +263,9 @@ A small Next.js (App Router) site styled with shadcn/ui and Tailwind: neutral, c
 
 **Layout:** a filter sidebar on desktop that becomes a sheet on mobile, and the job list on the right.
 
-**Filters:** group toggles (Engineering and Design on by default; Product & Delivery, IT Operations and Business off), category, seniority, work mode and city, in URL query params (`?cat=frontend&mode=remote`). No text search in v1.
+**Filters:** group toggles (Engineering and Design on by default; Product & Delivery, IT Operations and Business off), category, seniority, work mode and city, in URL query params (`?cat=frontend&mode=remote`). A job matches the city filter if any of its `cities` matches. No text search in v1.
 
-**Job row:** the title as published, company, category badge, city and work mode, our one-line summary, "first seen 3 days ago", and an "old posting" badge when stale. Clicking opens the company's own ad. No job detail page on our side.
+**Job row:** the title as published, company, category badge, cities and work mode, our one-line summary, "first seen 3 days ago", and an "old posting" badge when stale. Clicking opens the company's own ad. No job detail page on our side.
 
 **Language:** nothing is translated. Titles, cities and links stay as published. UI, filter labels and our summary are in English.
 

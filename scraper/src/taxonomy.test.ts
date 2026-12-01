@@ -43,24 +43,24 @@ describe("isInSlovenia", () => {
 
 describe("resolveLocation", () => {
   it("keeps a job-specific location, normalizing country codes", () => {
-    expect(resolveLocation({ city: " Maribor ", countries: ["si", "HR", "SI"], locationInferred: false })).toEqual({
-      city: "Maribor",
+    expect(resolveLocation({ cities: [" Maribor "], countries: ["si", "HR", "SI"], locationInferred: false })).toEqual({
+      cities: ["Maribor"],
       countries: ["SI", "HR"],
       locationInferred: false,
     });
   });
 
   it("defaults to Slovenia when no country is given", () => {
-    expect(resolveLocation({ city: null, countries: [], locationInferred: false })).toEqual({
-      city: null,
+    expect(resolveLocation({ cities: [], countries: [], locationInferred: false })).toEqual({
+      cities: [],
       countries: ["SI"],
       locationInferred: true,
     });
   });
 
-  it("drops the city and countries when the model says the location is inferred", () => {
-    expect(resolveLocation({ city: "Ljubljana", countries: ["US"], locationInferred: true })).toEqual({
-      city: null,
+  it("drops the cities and countries when the model says the location is inferred", () => {
+    expect(resolveLocation({ cities: ["Ljubljana"], countries: ["US"], locationInferred: true })).toEqual({
+      cities: [],
       countries: ["SI"],
       locationInferred: true,
     });

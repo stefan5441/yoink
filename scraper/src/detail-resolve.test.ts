@@ -47,19 +47,24 @@ describe("finalizeDetail", () => {
   it("prefers the ad's location over the listed one", () => {
     const { result } = finalizeDetail({
       ...base,
-      location: { city: "Maribor", countries: ["si"] },
-      listedLocationParsed: { city: "Ljubljana", countries: ["SI"] },
+      location: { cities: ["Maribor"], countries: ["si"] },
+      listedLocationParsed: { cities: ["Ljubljana"], countries: ["SI"] },
     });
-    expect(result).toMatchObject({ city: "Maribor", countries: ["SI"], locationInferred: false, inSlovenia: true });
+    expect(result).toMatchObject({ cities: ["Maribor"], countries: ["SI"], locationInferred: false, inSlovenia: true });
   });
 
   it("falls back to the listed location when the ad gives none", () => {
-    const { result } = finalizeDetail({ ...base, location: { city: null, countries: [] }, listedLocationParsed: { city: "Zagreb", countries: ["HR"] } });
-    expect(result).toMatchObject({ city: "Zagreb", countries: ["HR"], locationInferred: false, inSlovenia: false });
+    const { result } = finalizeDetail({ ...base, location: { cities: [], countries: [] }, listedLocationParsed: { cities: ["Zagreb"], countries: ["HR"] } });
+    expect(result).toMatchObject({ cities: ["Zagreb"], countries: ["HR"], locationInferred: false, inSlovenia: false });
   });
 
-  it("infers Slovenia without a city when neither gives a location", () => {
+  it("keeps every city of a multi-city ad", () => {
+    const { result } = finalizeDetail({ ...base, location: { cities: ["Ljubljana", "Maribor"], countries: ["SI"] } });
+    expect(result).toMatchObject({ cities: ["Ljubljana", "Maribor"], countries: ["SI"], locationInferred: false });
+  });
+
+  it("infers Slovenia without cities when neither gives a location", () => {
     const { result } = finalizeDetail(base);
-    expect(result).toMatchObject({ city: null, countries: ["SI"], locationInferred: true, inSlovenia: true });
+    expect(result).toMatchObject({ cities: [], countries: ["SI"], locationInferred: true, inSlovenia: true });
   });
 });

@@ -25,7 +25,7 @@ export function adSource(url: string, careersUrl: string): AdSource {
   return "page";
 }
 
-export type LlmLocation = { city: string | null; countries: string[] };
+export type LlmLocation = { cities: string[]; countries: string[] };
 
 export type DetailClassification = {
   category: Category;
@@ -43,7 +43,7 @@ export type DetailResult = {
   category: Category;
   seniority: Seniority;
   workMode: WorkMode;
-  city: string | null;
+  cities: string[];
   countries: string[];
   locationInferred: boolean;
   inSlovenia: boolean;
@@ -75,7 +75,7 @@ export function finalizeDetail(c: DetailClassification): { result: DetailResult;
   const warnings: string[] = [];
   const picked = hasCountries(c.location) ? c.location : hasCountries(c.listedLocationParsed) ? c.listedLocationParsed : null;
   const loc = resolveLocation(
-    picked ? { city: picked.city, countries: picked.countries, locationInferred: false } : { city: null, countries: [], locationInferred: true },
+    picked ? { cities: picked.cities, countries: picked.countries, locationInferred: false } : { cities: [], countries: [], locationInferred: true },
   );
   const summary = checkSummary(c.summary);
   if (summary.warning) warnings.push(summary.warning);
