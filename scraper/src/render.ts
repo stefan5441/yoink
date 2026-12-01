@@ -1,11 +1,13 @@
 // Renders a careers list page the way a visitor sees it: accepts or removes the
-// cookie banner, expands the list (Load more / Show all, next page, scroll)
-// up to maxPages pages or batches until nothing new appears, and collects the main
+// cookie banner, selects the "All" tab or walks department/city tabs, expands
+// the list (Load more / Show all, next page, ?page=N links, scroll) up to
+// maxPages pages or batches until nothing new appears, and collects the main
 // content text plus links of the page and of any embedded job-board iframes.
+// Pages are collected as they load and combined at the end.
 
 import type { Browser, Frame, Page } from "playwright";
 import robotsParser from "robots-parser";
-import { USER_AGENT, log } from "./config.js";
+import { USER_AGENT, log, type Pagination } from "./config.js";
 import type { Link } from "./list-fixture.js";
 
 const NAV_TIMEOUT_MS = 45_000;
@@ -165,10 +167,71 @@ const FIND_NEXT_PAGE = String.raw`(() => {
       if (label(el) === String(n + 1) && usable(el)) return pick(el);
     }
   }
+  // ?page=N style links (or /page/N/): a same-path link to the current page + 1.
+  const pageParams = ["page", "p", "paged", "pg", "stran", "strana"];
+  const here = new URL(location.href);
+  const pageOf = (u) => {
+    for (const k of pageParams) {
+      const v = u.searchParams.get(k);
+      if (v && /^\d+$/.test(v)) return [k, Number(v)];
+    }
+    const m = u.pathname.match(/\/page\/(\d+)\/?$/);
+    return m ? ["/page/", Number(m[1])] : null;
+  };
+  const basePath = (u) => u.pathname.replace(/\/page\/\d+\/?$/, "/").replace(/\/+$/, "");
+  const cur = pageOf(here);
+  const curN = cur ? cur[1] : 1;
+  for (const a of document.querySelectorAll("a[href]")) {
+    let u;
+    try { u = new URL(a.href); } catch { continue; }
+    if (u.origin !== here.origin || basePath(u) !== basePath(here)) continue;
+    const p = pageOf(u);
+    if (!p || p[1] !== curN + 1 || (cur && cur[0] !== p[0])) continue;
+    if (usable(a)) return pick(a);
+  }
   return null;
 })()`;
 
 const CLICK_MARKED_NEXT = `(() => { const el = document.querySelector("[data-yoink-next]"); if (!el) return false; el.click(); return true; })()`;
+
+// Per-company nextSelector: marks the first usable match like FIND_NEXT_PAGE does.
+const findBySelector = (selector: string) => String.raw`((sel) => {
+  for (const old of document.querySelectorAll("[data-yoink-next]")) old.removeAttribute("data-yoink-next");
+  for (const el of document.querySelectorAll(sel)) {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0 || el.disabled || el.getAttribute("aria-disabled") === "true") continue;
+    el.setAttribute("data-yoink-next", "1");
+    const href = el.tagName === "A" && /^https?:/i.test(el.href) && el.href.split("#")[0] !== location.href.split("#")[0] ? el.href : null;
+    return { label: (el.innerText || sel).replace(/\s+/g, " ").trim().slice(0, 50), href };
+  }
+  return null;
+})(${JSON.stringify(selector)})`;
+
+// Department or city tabs: the first [role=tablist] in the content with 2+
+// visible tabs. Marks each tab with data-yoink-tab=<index> and returns their
+// labels, hrefs and the index of an "All" tab (-1 if none).
+const FIND_TABS = String.raw`(() => {
+  for (const old of document.querySelectorAll("[data-yoink-tab]")) old.removeAttribute("data-yoink-tab");
+  const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const allRe = /^(all|all jobs|all positions|all openings|all roles|all departments|all teams|all locations|all cities|vse|vsa|vsi|vse pozicije|vsa delovna mesta|vsa prosta delovna mesta|vse lokacije|vsi oddelki)(\s*\(\d+\))?$/i;
+  for (const list of document.querySelectorAll("[role=tablist]")) {
+    if (list.closest("nav, header, footer, [role=navigation]")) continue;
+    const tabs = [...list.querySelectorAll("[role=tab]")].filter(visible);
+    if (tabs.length < 2) continue;
+    return {
+      tabs: tabs.map((t, i) => {
+        t.setAttribute("data-yoink-tab", String(i));
+        const href = t.tagName === "A" && /^https?:/i.test(t.href) && t.href.split("#")[0] !== location.href.split("#")[0] ? t.href : null;
+        return { label: (t.innerText || t.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim(), href };
+      }),
+      all: tabs.findIndex((t) => allRe.test((t.innerText || "").replace(/\s+/g, " ").trim())),
+    };
+  }
+  return null;
+})()`;
+
+const clickTab = (i: number) =>
+  `(() => { const el = document.querySelector('[data-yoink-tab="${i}"]'); if (!el) return false; el.click(); return true; })()`;
 
 const SCROLL_TO_BOTTOM = `window.scrollTo(0, document.body.scrollHeight)`;
 
@@ -282,29 +345,178 @@ async function snapshot(page: Page): Promise<Snapshot> {
 }
 
 type Action = { kind: "more" | "next" | "scroll"; label: string };
+type Found = { label: string; href: string | null };
 
-async function expandOnce(page: Page): Promise<Action> {
-  const more = await inFrames<string | null>(page, CLICK_LOAD_MORE, (r) => r !== null);
-  if (more) return { kind: "more", label: more.result! };
-
-  const next = await inFrames<{ label: string; href: string | null } | null>(page, FIND_NEXT_PAGE, (r) => r !== null);
-  if (next) {
-    const { label, href } = next.result!;
-    const sameHost = !href || new URL(href).host === new URL(next.frame.url()).host;
-    if (href && !sameHost) {
-      log(`  not following next-page link to another host: ${href}`);
-    } else if (href && !(await isAllowedByRobots(href))) {
-      log(`  robots.txt disallows next page ${href}`);
-    } else if (await next.frame.evaluate<boolean>(CLICK_MARKED_NEXT).catch(() => false)) {
-      return { kind: "next", label: href ?? label };
-    }
+/** Clicks a control marked with data-yoink-next, after checking its link (same host, robots.txt). */
+async function clickMarked(found: { frame: Frame; result: Found | null }): Promise<Action | null> {
+  const { label, href } = found.result!;
+  if (href && new URL(href).host !== new URL(found.frame.url()).host) {
+    log(`  not following next-page link to another host: ${href}`);
+  } else if (href && !(await isAllowedByRobots(href))) {
+    log(`  robots.txt disallows next page ${href}`);
+  } else if (await found.frame.evaluate<boolean>(CLICK_MARKED_NEXT).catch(() => false)) {
+    return { kind: "next", label: href ?? label };
   }
+  return null;
+}
 
+async function expandOnce(page: Page, nextSelector: string | undefined): Promise<Action> {
+  if (nextSelector) {
+    const found = await inFrames<Found | null>(page, findBySelector(nextSelector), (r) => r !== null);
+    const action = found && (await clickMarked(found));
+    if (action) return action;
+  } else {
+    const more = await inFrames<string | null>(page, CLICK_LOAD_MORE, (r) => r !== null);
+    if (more) return { kind: "more", label: more.result! };
+    const next = await inFrames<Found | null>(page, FIND_NEXT_PAGE, (r) => r !== null);
+    const action = next && (await clickMarked(next));
+    if (action) return action;
+  }
   await page.evaluate(SCROLL_TO_BOTTOM).catch(() => {});
   return { kind: "scroll", label: "scroll" };
 }
 
-async function renderOnce(browser: Browser, url: string, maxPages: number): Promise<{ text: string; links: Link[] }> {
+type Section = Snapshot & { label?: string };
+
+/**
+ * Collects pages and batches as they load and combines them at the end, since
+ * some pagination replaces the list. Shared by the whole render, so maxPages
+ * and the seen-links check span tabs too.
+ */
+class Collector {
+  sections: Section[] = [];
+  seen = new Set<string>();
+  constructor(public pagesLeft: number) {}
+
+  newLinks(snap: Snapshot) {
+    return snap.links.filter((l) => !this.seen.has(l.url)).length;
+  }
+  add(snap: Snapshot, label?: string) {
+    this.sections.push({ ...snap, label });
+    for (const l of snap.links) this.seen.add(l.url);
+  }
+  /** Replaces the last section when a round only appended to it (Load more, scroll). */
+  replaceLast(snap: Snapshot) {
+    const last = this.sections[this.sections.length - 1];
+    this.sections[this.sections.length - 1] = { ...snap, label: last.label };
+    for (const l of snap.links) this.seen.add(l.url);
+  }
+  combined(): { text: string; links: Link[] } {
+    const text = this.sections
+      .map((s, i) => {
+        const marker = s.label ? `--- ${s.label} ---` : i === 0 ? "" : `--- page ${i + 1}: ${s.url} ---`;
+        return marker ? `${marker}\n${s.text}` : s.text;
+      })
+      .join("\n\n");
+    const linkSeen = new Set<string>();
+    const links = this.sections
+      .flatMap((s) => s.links)
+      .filter((l) => !linkSeen.has(linkKey(l)) && !!linkSeen.add(linkKey(l)));
+    return { text, links };
+  }
+}
+
+/**
+ * Takes the current state as one page, then expands it (Load more, next page,
+ * scroll) while pages are left and each round adds something new.
+ */
+async function collectExpanding(page: Page, c: Collector, nextSelector: string | undefined, label?: string) {
+  if (c.pagesLeft <= 0) return;
+  let current = await snapshot(page);
+  if (label && c.newLinks(current) === 0 && c.sections.some((s) => s.text === current.text)) {
+    log(`  ${label}: nothing new`);
+    return;
+  }
+  c.add(current, label);
+  c.pagesLeft--;
+  while (c.pagesLeft > 0) {
+    const action = await expandOnce(page, nextSelector);
+    await settle(page);
+    if (action.kind === "next") await handleCookies(page);
+    const next = await snapshot(page);
+    const newLinks = c.newLinks(next);
+    const grew = newLinks > 0 || next.text.length > current.text.length + 20;
+    if (!grew || (action.kind === "next" && newLinks === 0)) {
+      if (action.kind !== "scroll") log(`  "${action.label}" added nothing, stopping`);
+      return;
+    }
+    log(`  ${action.kind} "${action.label}" (+${newLinks} links)`);
+    const nextUrls = new Set(next.links.map((l) => l.url));
+    if (current.links.every((l) => nextUrls.has(l.url))) c.replaceLast(next);
+    else c.add(next);
+    c.pagesLeft--;
+    current = next;
+  }
+  log(`  stopped at maxPages; the list may be longer`);
+}
+
+/** Override urlParam: loads ?<param>=2, 3, ... directly until a page adds no new links. */
+async function collectByUrlParam(page: Page, url: string, param: string, c: Collector) {
+  await collectExpanding(page, c, undefined);
+  for (let n = 2; c.pagesLeft > 0; n++) {
+    const u = new URL(url);
+    u.searchParams.set(param, String(n));
+    if (!(await isAllowedByRobots(u.href))) {
+      log(`  robots.txt disallows ${u.href}`);
+      return;
+    }
+    const res = await page.goto(u.href, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT_MS });
+    if (res && res.status() >= 400) {
+      log(`  ${u.href}: HTTP ${res.status()}, stopping`);
+      return;
+    }
+    await settle(page);
+    const snap = await snapshot(page);
+    const newLinks = c.newLinks(snap);
+    if (newLinks === 0) {
+      log(`  ${param}=${n} added nothing, stopping`);
+      return;
+    }
+    log(`  ${param}=${n} (+${newLinks} links)`);
+    c.add(snap);
+    c.pagesLeft--;
+  }
+  log(`  stopped at maxPages; the list may be longer`);
+}
+
+/**
+ * Department or city tabs: select "All" if there is one, otherwise click each
+ * tab and collect it. Returns false when the page has no tabs.
+ */
+async function collectTabs(page: Page, c: Collector, nextSelector: string | undefined): Promise<boolean> {
+  const found = await inFrames<{ tabs: Found[]; all: number } | null>(page, FIND_TABS, (r) => r !== null);
+  if (!found) return false;
+  const { tabs, all } = found.result!;
+  const indexes = all >= 0 ? [all] : tabs.map((_, i) => i);
+  log(all >= 0 ? `  tabs: selecting "${tabs[all].label}"` : `  tabs: collecting ${tabs.length} tabs one by one`);
+  for (const i of indexes) {
+    if (c.pagesLeft <= 0) break;
+    const tab = tabs[i];
+    if (tab.href && !(await isAllowedByRobots(tab.href))) {
+      log(`  robots.txt disallows tab ${tab.href}`);
+      continue;
+    }
+    // A tab may have navigated the page or re-rendered the tab list: mark the tabs again.
+    let frame = found.frame;
+    let clicked = await frame.evaluate<boolean>(clickTab(i)).catch(() => false);
+    if (!clicked) {
+      const again = await inFrames<{ tabs: Found[]; all: number } | null>(page, FIND_TABS, (r) => r !== null);
+      if (again) {
+        frame = again.frame;
+        clicked = await frame.evaluate<boolean>(clickTab(i)).catch(() => false);
+      }
+    }
+    if (!clicked) {
+      log(`  tab "${tab.label}" not found any more, skipping`);
+      continue;
+    }
+    await settle(page);
+    await collectExpanding(page, c, nextSelector, all >= 0 ? undefined : `tab: ${tab.label}`);
+  }
+  return true;
+}
+
+async function renderOnce(browser: Browser, url: string, opts: RenderOptions): Promise<{ text: string; links: Link[] }> {
   const context = await browser.newContext({
     userAgent: USER_AGENT,
     viewport: { width: 1366, height: 900 },
@@ -323,56 +535,29 @@ async function renderOnce(browser: Browser, url: string, maxPages: number): Prom
       await page.waitForTimeout(500);
     }
 
-    // Each snapshot is the page's current state. When a round replaces the
-    // content (classic pagination), the previous state is kept as its own page.
-    const pages: Snapshot[] = [];
-    let current = await snapshot(page);
-    const seen = new Set(current.links.map((l) => l.url));
-    // The initial load is the first page; each round loads at most one more.
-    const maxRounds = maxPages - 1;
-    for (let round = 1; round <= maxRounds; round++) {
-      const action = await expandOnce(page);
-      await settle(page);
-      if (action.kind === "next") await handleCookies(page);
-      const next = await snapshot(page);
-      const newLinks = next.links.filter((l) => !seen.has(l.url)).length;
-      const grew = newLinks > 0 || next.text.length > current.text.length + 20;
-      if (!grew || (action.kind === "next" && newLinks === 0)) {
-        if (action.kind !== "scroll") log(`  round ${round}: "${action.label}" added nothing, stopping`);
-        break;
-      }
-      log(`  round ${round}: ${action.kind} "${action.label}" (+${newLinks} links)`);
-      const nextUrls = new Set(next.links.map((l) => l.url));
-      const appended = current.links.every((l) => nextUrls.has(l.url));
-      if (!appended) pages.push(current);
-      current = next;
-      for (const l of next.links) seen.add(l.url);
-      if (round === maxRounds) log(`  stopped at maxPages (${maxPages}); the list may be longer`);
-    }
-    pages.push(current);
-
-    const text = pages
-      .map((p, i) => (i === 0 ? p.text : `--- page ${i + 1}: ${p.url} ---\n${p.text}`))
-      .join("\n\n");
-    const linkSeen = new Set<string>();
-    const links = pages.flatMap((p) => p.links).filter((l) => !linkSeen.has(linkKey(l)) && !!linkSeen.add(linkKey(l)));
-    return { text, links };
+    const c = new Collector(opts.maxPages);
+    const { nextSelector, urlParam } = opts.pagination;
+    if (urlParam) await collectByUrlParam(page, url, urlParam, c);
+    else if (!(await collectTabs(page, c, nextSelector))) await collectExpanding(page, c, nextSelector);
+    return c.combined();
   } finally {
     await context.close();
   }
 }
 
+export type RenderOptions = { maxPages: number; pagination: Pagination };
+
 /** Renders a careers page (robots.txt checked, one retry on failure). */
 export async function renderListPage(
   browser: Browser,
   url: string,
-  maxPages: number,
+  opts: RenderOptions,
 ): Promise<{ text: string; links: Link[] }> {
   if (!(await isAllowedByRobots(url))) throw new Error(`robots.txt disallows ${url} for JobBot`);
   try {
-    return await renderOnce(browser, url, maxPages);
+    return await renderOnce(browser, url, opts);
   } catch (err) {
     log(`  render failed (${(err as Error).message}), retrying once`);
-    return await renderOnce(browser, url, maxPages);
+    return await renderOnce(browser, url, opts);
   }
 }

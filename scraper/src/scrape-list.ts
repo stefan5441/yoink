@@ -47,7 +47,7 @@ async function main() {
         if (!company.enabled) log("  note: company is disabled in companies.yaml");
         let fixture: ListFixture;
         if (browser) {
-          const { text, links } = await renderListPage(browser, company.careersUrl, company.maxPages);
+          const { text, links } = await renderListPage(browser, company.careersUrl, company);
           fixture = { slug, url: company.careersUrl, fetchedAt: new Date().toISOString(), text, links };
           await mkdir(path.dirname(listFixturePath(slug)), { recursive: true });
           await writeFile(listFixturePath(slug), formatListFixture(fixture));
