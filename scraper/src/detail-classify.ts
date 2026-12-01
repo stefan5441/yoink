@@ -9,7 +9,17 @@ import { log } from "./config.js";
 import type { DetailClassification } from "./detail-resolve.js";
 import { CATEGORIES, CATEGORY_IDS, GROUPS, SENIORITIES, WORK_MODES } from "./taxonomy.js";
 
+/**
+ * Bump when the classifier's prompt, schema or model changes in a way that
+ * should re-label existing jobs; `pnpm reclassify` then re-does older rows.
+ */
+export const CLASSIFIER_VERSION = 1;
+
 const MAX_AD_CHARS = 40_000;
+
+/** Stands in for the ad text when a job's ad couldn't be fetched (detail FAILED). */
+export const NO_AD_TEXT =
+  "(The ad could not be fetched. Classify from the TITLE and LISTED LOCATION only; use general / unspecified / null for anything they don't make clear.)";
 
 const LocationSchema = z.object({
   cities: z
@@ -73,26 +83,27 @@ listedLocationParsed: the LISTED LOCATION text (from the careers list page) as c
 
 summary: one plain English sentence in your own words saying what the role does, at most 15 words, e.g. "Builds and runs the Kubernetes platform behind the company's ad products." Never copy sentences from the ad. Never include names, email addresses, phone numbers or other contact details, salaries, or how to apply.`;
 
-export async function classifyJob(input: {
+export type ClassifyInput = {
   title: string;
   listedLocation: string | null;
-  adText: string;
-}): Promise<DetailClassification> {
-  const modelId = process.env.LLM_MODEL;
-  if (!modelId) throw new Error("LLM_MODEL is not set (see .env.example)");
-  let adText = input.adText;
+  /** The job's ad text; null to classify from the title and listedLocation alone. */
+  adText: string | null;
+};
+
+/** The user prompt for one job (ad text cut to MAX_AD_CHARS). */
+export function classifyPrompt(input: ClassifyInput): string {
+  let adText = input.adText ?? NO_AD_TEXT;
   if (adText.length > MAX_AD_CHARS) {
     log(`    ad text is ${adText.length} chars; sending the first ${MAX_AD_CHARS}`);
     adText = adText.slice(0, MAX_AD_CHARS);
   }
-  const prompt = [
-    `TITLE: ${input.title}`,
-    `LISTED LOCATION: ${input.listedLocation ?? ""}`,
-    "",
-    "=== AD TEXT ===",
-    adText,
-  ].join("\n");
+  return [`TITLE: ${input.title}`, `LISTED LOCATION: ${input.listedLocation ?? ""}`, "", "=== AD TEXT ===", adText].join("\n");
+}
 
+export async function classifyJob(input: ClassifyInput): Promise<DetailClassification> {
+  const modelId = process.env.LLM_MODEL;
+  if (!modelId) throw new Error("LLM_MODEL is not set (see .env.example)");
+  const prompt = classifyPrompt(input);
   const started = Date.now();
   const result = await generateText({
     model: anthropic(modelId),
