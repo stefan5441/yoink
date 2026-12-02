@@ -39,7 +39,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   return (
     <div className="grid gap-8 md:grid-cols-[14rem_1fr]">
       <aside className="hidden md:block">
-        <div className="sticky top-6">{panel}</div>
+        <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto pr-2 pb-6">{panel}</div>
       </aside>
 
       <div className="min-w-0">
