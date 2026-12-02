@@ -13,7 +13,7 @@
 - slug: devrev
   name: DevRev
   careersUrl: https://devrev.ai/job-openings
-  enabled: true
+  enabled: false
 
 - slug: celtra
   name: Celtra
