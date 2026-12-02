@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // The job taxonomy is shared with the scraper as TypeScript source.
   transpilePackages: ["@yoink/scraper"],
+  // The scraper's User-Agent points to /bot.
+  async redirects() {
+    return [{ source: "/bot", destination: "/about#bot", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {
