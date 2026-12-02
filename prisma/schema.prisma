@@ -5,6 +5,12 @@ generator client {
   output   = "../scraper/src/generated/prisma"
 }
 
+// The site's own copy of the client (same schema), so /web doesn't reach into /scraper.
+generator web {
+  provider = "prisma-client"
+  output   = "../web/src/generated/prisma"
+}
+
 datasource db {
   provider = "postgresql"
 }
