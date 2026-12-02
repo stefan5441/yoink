@@ -25,15 +25,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-
-      - name: Enable pnpm via corepack
-        run: |
-          corepack enable
-          corepack prepare pnpm@10.12.1 --activate
-          pnpm --version
 
       - name: Locate the pnpm store
         id: pnpm-store
