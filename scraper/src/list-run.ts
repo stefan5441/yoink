@@ -1,10 +1,12 @@
 // List stage with the database (design.md steps 1-7): sync companies.yaml,
 // render the careers page, check the page hash, find jobs, apply the
-// lifecycle and record a ScrapeRun.
+// lifecycle and record a ScrapeRun. Jobs without their own link get their URL
+// by clicking their card (click-urls.ts).
 
 import type { Browser } from "playwright";
 import { log, type Company } from "./config.js";
 import type { PrismaClient } from "./db.js";
+import { findClickUrls } from "./click-urls.js";
 import { adSource } from "./detail-resolve.js";
 import { fingerprintJobs } from "./fingerprint.js";
 import { isFailedRun, planListRun, planUnchangedRun, type ExistingJob, type JobUpdateData, type ListRunPlan, type RunStats } from "./lifecycle.js";
@@ -112,8 +114,9 @@ export async function runListStage(
       result = { status: "unchanged", found: plan.stats.seen, stats: plan.stats };
     } else {
       const fixture = { slug: company.slug, url: company.careersUrl, fetchedAt: now.toISOString(), text: listPage.text, links: listPage.links };
-      const { jobs, warnings } = await findJobs(company, fixture);
-      for (const w of warnings) log(`  warn: ${w}`);
+      const found = await findJobs(company, fixture);
+      const { jobs, warnings: clickWarnings } = await findClickUrls(listPage.page, company.careersUrl, found.jobs, listPage.links.map((l) => l.url));
+      for (const w of [...found.warnings, ...clickWarnings]) log(`  warn: ${w}`);
       log(`  found ${jobs.length} job(s)`);
       const openCount = existing.filter((j) => j.status !== "CLOSED").length;
       if (isFailedRun(openCount, jobs.length)) {

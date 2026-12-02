@@ -6,16 +6,18 @@
 //   pnpm scrape:list --all [...]               every enabled company
 //
 // Fixtures go to fixtures/list/<slug>.txt. Jobs are printed as JSON on stdout;
-// logs go to stderr.
+// logs go to stderr. Jobs without their own link get their URL by clicking
+// their card on the rendered page (click-urls.ts), which --from-fixture can't do.
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 import { REPO_DIR, companiesBySlug, listFixturePath, loadCompanies, loadEnv, log } from "./config.js";
+import { findClickUrls } from "./click-urls.js";
 import { findJobs } from "./list-extract.js";
 import { formatListFixture, parseListFixture, type ListFixture } from "./list-fixture.js";
-import { renderListPage } from "./render.js";
+import { renderListPage, type OpenListPage } from "./render.js";
 
 async function main() {
   const { values, positionals } = parseArgs({
@@ -43,11 +45,13 @@ async function main() {
     for (const company of companies) {
       const { slug } = company;
       log(`[${slug}] ${company.careersUrl}`);
+      let listPage: OpenListPage | null = null;
       try {
         if (!company.enabled) log("  note: company is disabled in companies.yaml");
         let fixture: ListFixture;
         if (browser) {
-          const { text, links } = await renderListPage(browser, company.careersUrl, company);
+          listPage = await renderListPage(browser, company.careersUrl, { ...company, keepOpen: true });
+          const { text, links } = listPage;
           fixture = { slug, url: company.careersUrl, fetchedAt: new Date().toISOString(), text, links };
           await mkdir(path.dirname(listFixturePath(slug)), { recursive: true });
           await writeFile(listFixturePath(slug), formatListFixture(fixture));
@@ -57,13 +61,20 @@ async function main() {
           log(`  loaded fixture from ${fixture.fetchedAt}`);
         }
         if (fetchOnly) continue;
-        const { jobs, warnings } = await findJobs(company, fixture);
+        let { jobs, warnings } = await findJobs(company, fixture);
+        if (listPage) {
+          const clicked = await findClickUrls(listPage.page, company.careersUrl, jobs, fixture.links.map((l) => l.url));
+          jobs = clicked.jobs;
+          warnings = [...warnings, ...clicked.warnings];
+        }
         for (const w of warnings) log(`  warn: ${w}`);
         log(`  found ${jobs.length} job(s)`);
         console.log(JSON.stringify({ slug, jobCount: jobs.length, jobs, warnings }, null, 2));
       } catch (err) {
         log(`  FAILED: ${(err as Error).message}`);
         process.exitCode = 1;
+      } finally {
+        await listPage?.close();
       }
     }
   } finally {
