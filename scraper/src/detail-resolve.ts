@@ -57,9 +57,17 @@ const EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.-]+/;
 const PHONE_RE = /\+?\d[\d\s/().-]{6,}\d/;
 export const MAX_SUMMARY_WORDS = 15;
 
-/** Our own one-liner: never contact details; over 15 words only warns. */
+const HTML_TAG_RE = /<\/?[a-z][^>]*>/gi;
+const HTML_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'", nbsp: " " };
+
+/** Plain text from an LLM summary that sometimes contains HTML (e.g. "</br>"). */
+function stripHtml(s: string): string {
+  return s.replace(HTML_TAG_RE, " ").replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/g, (_, e: string) => HTML_ENTITIES[e]);
+}
+
+/** Our own one-liner: plain text, never contact details; over 15 words only warns. */
 export function checkSummary(summary: string): { summary: string | null; warning?: string } {
-  const s = summary.replace(/\s+/g, " ").trim();
+  const s = stripHtml(summary).replace(/\s+/g, " ").trim();
   if (!s) return { summary: null, warning: "empty summary" };
   if (EMAIL_RE.test(s) || PHONE_RE.test(s)) return { summary: null, warning: "summary had contact details, dropped" };
   const words = s.split(" ").length;

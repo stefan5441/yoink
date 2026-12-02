@@ -27,6 +27,20 @@ describe("checkSummary", () => {
   it.each(["Contact jobs@acme.si for details", "Call +386 1 234 5678 to apply"])("drops contact details: %s", (s) => {
     expect(checkSummary(s).summary).toBeNull();
   });
+  it.each([
+    ["Builds APIs.</br>Runs the platform.", "Builds APIs. Runs the platform."],
+    ["Builds APIs.<br/>Runs the platform.", "Builds APIs. Runs the platform."],
+    ["Builds <b>Kubernetes</b> tooling.", "Builds Kubernetes tooling."],
+    ["Sales &amp; marketing for B2B&nbsp;SaaS.", "Sales & marketing for B2B SaaS."],
+  ])("strips HTML: %s", (input, expected) => {
+    expect(checkSummary(input)).toEqual({ summary: expected });
+  });
+  it("drops a summary that is only tags", () => {
+    expect(checkSummary("<br></br>")).toEqual({ summary: null, warning: "empty summary" });
+  });
+  it("leaves a bare < alone", () => {
+    expect(checkSummary("Keeps p95 latency < 100 ms.").summary).toBe("Keeps p95 latency < 100 ms.");
+  });
 });
 
 describe("finalizeDetail", () => {
