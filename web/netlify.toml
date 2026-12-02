@@ -1,0 +1,16 @@
+# Netlify, pnpm monorepo: in the Netlify UI leave Base directory blank (repo root)
+# and set Package directory to "web". Install and build then run from the repo
+# root, and paths here are relative to it.
+#
+# Env vars (Netlify UI): DATABASE_URL (Builds + Functions: prisma generate and
+# prerendering need it at build time), REVALIDATE_TOKEN (Functions).
+
+[build]
+  # Generate the Prisma client explicitly: web/src/generated/ is gitignored and
+  # postinstall may not run when node_modules comes from Netlify's cache.
+  command = "pnpm --filter @yoink/web exec prisma generate && pnpm --filter @yoink/web build"
+  publish = "web/.next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PNPM_VERSION = "10.12.1"
