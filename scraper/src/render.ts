@@ -239,8 +239,13 @@ const SCROLL_TO_BOTTOM = `window.scrollTo(0, document.body.scrollHeight)`;
 // the DOM for good: chrome is hidden only while innerText is read, so the next
 // expansion round still has its pagination controls.
 const EXTRACT_CONTENT = String.raw`(() => {
-  const main = document.querySelector("main, [role=main]");
-  const root = main && main.innerText.trim().length > 200 ? main : document.body;
+  // Pages can have several main elements, some hidden (e.g. a search overlay): use the
+  // rendered one with the most text. A hidden element's innerText is its raw textContent.
+  const mains = [...document.querySelectorAll("main, [role=main]")]
+    .filter((m) => m.getClientRects().length > 0)
+    .map((m) => ({ el: m, len: m.innerText.trim().length }))
+    .sort((a, b) => b.len - a.len);
+  const root = mains.length && mains[0].len > 200 ? mains[0].el : document.body;
   const chrome = [...root.querySelectorAll("nav, [role=navigation], [role=banner], [role=contentinfo], header, footer")]
     .filter((el) => {
       const tag = el.tagName.toLowerCase();
