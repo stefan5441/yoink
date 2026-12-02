@@ -22,6 +22,9 @@ jobs:
       DATABASE_URL: ${{ secrets.DATABASE_URL }} # also needed by prisma generate (postinstall)
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       LLM_MODEL: claude-haiku-5-5
+      # After the run the scraper POSTs SITE_URL/api/revalidate; a failure only warns.
+      REVALIDATE_TOKEN: ${{ secrets.REVALIDATE_TOKEN }}
+      SITE_URL: https://yoink.netlify.app
     steps:
       - uses: actions/checkout@v5
 

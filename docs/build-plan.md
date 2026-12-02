@@ -62,7 +62,7 @@ The first prototype classified jobs from list pages, which don't contain the inf
 - [x] Next.js App Router, shadcn/ui and Tailwind, reading the data already in Neon (`pnpm dev`, built and checked locally)
 - [x] `/`, `/companies`, `/companies/[slug]`, `/about`, `/api/revalidate`; `/bot` redirects to `/about#bot`
 - [ ] Real contact email in `web/src/lib/site.ts`
-- [ ] Scraper calls the revalidate webhook after each run
+- [x] Scraper calls the revalidate webhook after each run (`SITE_URL` + `REVALIDATE_TOKEN`; a failure only warns)
 - [ ] Deploy to Netlify at `yoink.netlify.app`. Test the revalidate webhook **early**.
 - [ ] `/feed.xml` (RSS)
 

@@ -16,6 +16,7 @@ import { createDb } from "./db.js";
 import { AdFetcher } from "./detail-fetch.js";
 import { runDetailStage, type CompanyContext, type DetailCounts } from "./detail-run.js";
 import { runListStage, syncCompanies, type ListRunResult } from "./list-run.js";
+import { revalidateSite } from "./revalidate.js";
 import { runAlerts, summaryMarkdown, type CompanyReport } from "./run-report.js";
 
 /** ScrapeRuns per company loaded for the "failed N days in a row" rule. */
@@ -90,6 +91,16 @@ async function main() {
     const alerts = runAlerts(reports, history);
     for (const a of alerts) log(`ALERT: ${a}`);
     if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summaryMarkdown(reports, alerts));
+
+    // Even when alerts fire: the database still changed. Never fails the run.
+    const revalidateWarning = await revalidateSite(process.env);
+    if (revalidateWarning) {
+      log(`WARNING: ${revalidateWarning}`);
+      if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, `\n> ⚠️ ${revalidateWarning}\n`);
+    } else {
+      log("site revalidated");
+    }
+
     if (alerts.length) process.exitCode = 1;
   } finally {
     for (const ctx of contexts.values()) await ctx.listPage?.close();
