@@ -2,5 +2,10 @@
   "name": "yoink",
   "private": true,
   "packageManager": "pnpm@10.12.1",
-  "engines": { "node": ">=20.12" }
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @yoink/web dev"
+  }
 }

@@ -1,5 +1,6 @@
 packages:
   - scraper
+  - web
 onlyBuiltDependencies:
   - esbuild
   - prisma
