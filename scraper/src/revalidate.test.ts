@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { revalidateSite } from "./revalidate.js";
 
-const env = { SITE_URL: "https://yoink.netlify.app/", REVALIDATE_TOKEN: "secret" };
+const env = { SITE_URL: "https://yoink-jobs.netlify.app/", REVALIDATE_TOKEN: "secret" };
 
 describe("revalidateSite", () => {
   it("POSTs with the bearer token and returns null on success", async () => {
     const fetchFn = vi.fn(async () => new Response("{}", { status: 200 }));
     expect(await revalidateSite(env, fetchFn)).toBeNull();
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://yoink.netlify.app/api/revalidate");
+    expect(url).toBe("https://yoink-jobs.netlify.app/api/revalidate");
     expect(init.method).toBe("POST");
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer secret");
   });

@@ -12,7 +12,7 @@ Scraping has two stages: a daily **list stage** that only finds jobs on each car
 - `/web`: Next.js App Router, shadcn/ui + Tailwind, Prisma (Phase 2)
 - Database: Neon Postgres. One Prisma schema, shared by both apps.
 - Scheduling: GitHub Actions (private repo, 2,000 free minutes a month, so keep runs short)
-- Hosting: Netlify (`yoink.netlify.app`)
+- Hosting: Netlify (`yoink-jobs.netlify.app`)
 
 ## Rules
 - Careers pages only. No ATS APIs, job boards or aggregators. Every company uses the same generic pipeline, with no per-site code unless a page truly can't work otherwise, and then only as a small config option in `companies.yaml`.

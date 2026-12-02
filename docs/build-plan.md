@@ -63,7 +63,7 @@ The first prototype classified jobs from list pages, which don't contain the inf
 - [x] `/`, `/companies`, `/companies/[slug]`, `/about`, `/api/revalidate`; `/bot` redirects to `/about#bot`
 - [ ] Real contact email in `web/src/lib/site.ts`
 - [x] Scraper calls the revalidate webhook after each run (`SITE_URL` + `REVALIDATE_TOKEN`; a failure only warns)
-- [ ] Deploy to Netlify at `yoink.netlify.app`. Test the revalidate webhook **early**.
+- [ ] Deploy to Netlify at `yoink-jobs.netlify.app`. Test the revalidate webhook **early**.
 - [ ] `/feed.xml` (RSS)
 
 ## Phase 3 — Scale to 100

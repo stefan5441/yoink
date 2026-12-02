@@ -9,7 +9,7 @@ export const REPO_DIR = path.resolve(SCRAPER_DIR, "..");
 // Scratch output of scrape runs, overwritten on every fetch and gitignored.
 export const FIXTURES_DIR = path.join(SCRAPER_DIR, "fixtures");
 
-export const USER_AGENT = "JobBot/1.0 (+https://yoink.netlify.app/bot)";
+export const USER_AGENT = "JobBot/1.0 (+https://yoink-jobs.netlify.app/bot)";
 
 export const log = (...args: unknown[]) => console.error(...args);
 

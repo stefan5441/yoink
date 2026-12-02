@@ -58,7 +58,7 @@ export default function AboutPage() {
         <h2>The bot</h2>
         <p>
           yoink reads pages with a crawler that identifies itself as{" "}
-          <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">JobBot/1.0 (+https://yoink.netlify.app/bot)</code>
+          <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">JobBot/1.0 (+https://yoink-jobs.netlify.app/bot)</code>
           . It tries to be a polite visitor:
         </p>
         <ul className="mt-3 list-disc space-y-1 pl-5">

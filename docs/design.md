@@ -61,7 +61,7 @@ No server is needed. Each part runs on a free tier, and the only ongoing cost is
 | -------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Scraper  | GitHub Actions, scheduled workflow, daily at 04:00 UTC                      | Private repo: 2,000 free minutes a month on GitHub Free. Normal days: list stage ~10–15 min + detail stage for 30–100 new jobs ~5–10 min |
 | Database | Neon Postgres via Prisma                                                    | 1 GB storage and 100 CU-hours per project a month; scales to zero after 5 min idle                                                       |
-| Website  | Next.js on Netlify, at `yoink.netlify.app`                                  | Free plan; pages are cached, so the database is barely touched                                                                           |
+| Website  | Next.js on Netlify, at `yoink-jobs.netlify.app`                                  | Free plan; pages are cached, so the database is barely touched                                                                           |
 | LLM      | `claude-haiku-5-5` via the Vercel AI SDK (`generateText` + `Output.object`) | Changed list pages (~5–15 calls) + new jobs (~30–100 calls) a day: cents                                                                 |
 
 **First run (backfill):** every open job needs a detail fetch, roughly 1,000–2,000 pages. Run it locally once (`pnpm scrape --all`) rather than in Actions, so it doesn't eat the minutes budget. Expect about €1–3 of LLM cost.
@@ -221,7 +221,7 @@ One generic pipeline for every company, no per-site code. If a page truly needs 
 
 13. Record each `ScrapeRun`, then call the site's revalidate webhook.
 
-**Fetch etiquette:** one list-page load per company per day, plus one request per new job (once, ever). A `JobBot/1.0 (+https://yoink.netlify.app/bot)` User-Agent, robots.txt checked before every fetch, one request at a time per host with a short pause, a 45-second timeout and 1 retry.
+**Fetch etiquette:** one list-page load per company per day, plus one request per new job (once, ever). A `JobBot/1.0 (+https://yoink-jobs.netlify.app/bot)` User-Agent, robots.txt checked before every fetch, one request at a time per host with a short pause, a 45-second timeout and 1 retry.
 
 **Re-checking details:** not in v1. A job's details are fetched once. Later, stale jobs could be re-checked.
 
