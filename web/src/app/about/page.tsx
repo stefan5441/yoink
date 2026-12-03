@@ -6,10 +6,10 @@ export const metadata: Metadata = { title: "About" };
 
 export default function AboutPage() {
   return (
-    <article className="mx-auto flex max-w-2xl flex-col gap-8 text-sm leading-relaxed [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-semibold [&_p+p]:mt-3">
+    <article className="mx-auto flex max-w-2xl flex-col gap-8 text-sm [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-medium [&_p+p]:mt-3">
       <header>
-        <h1 className="text-lg font-semibold tracking-tight">About yoink</h1>
-        <p className="mt-2 text-muted-foreground">
+        <h1 className="text-xl font-semibold">About yoink</h1>
+        <p className="mt-2 text-subtle-foreground">
           A free list of IT and design jobs in Slovenia, read every day from the careers pages of Slovenian tech
           companies.
         </p>
@@ -47,7 +47,7 @@ export default function AboutPage() {
           If you run a company listed here and would rather not be, email{" "}
           <span className="font-medium">{CONTACT_EMAIL}</span>. We stop reading your careers page and hide your jobs
           within 48 hours. You can see every tracked company on the{" "}
-          <Link href="/companies" className="underline underline-offset-4">
+          <Link href="/companies" className="rounded-sm text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2">
             companies page
           </Link>
           .
@@ -58,17 +58,17 @@ export default function AboutPage() {
         <h2>The bot</h2>
         <p>
           yoink reads pages with a crawler that identifies itself as{" "}
-          <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">JobBot/1.0 (+https://yoink-jobs.netlify.app/bot)</code>
+          <code className="rounded-sm bg-muted px-1 text-meta">JobBot/1.0 (+https://yoink-jobs.netlify.app/bot)</code>
           . It tries to be a polite visitor:
         </p>
-        <ul className="mt-3 list-disc space-y-1 pl-5">
+        <ul className="mt-3 list-disc space-y-1 pl-6">
           <li>It respects robots.txt.</li>
           <li>It loads each careers page once a day.</li>
           <li>It opens each job ad once, ever.</li>
           <li>It sends one request at a time to a site, with a short pause between requests.</li>
         </ul>
         <p>
-          To block it, disallow <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">JobBot</code> in your
+          To block it, disallow <code className="rounded-sm bg-muted px-1 text-meta">JobBot</code> in your
           robots.txt, or email <span className="font-medium">{CONTACT_EMAIL}</span>.
         </p>
       </section>
