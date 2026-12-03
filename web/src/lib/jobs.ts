@@ -80,3 +80,17 @@ export async function getCompanies(): Promise<CompanyListing[]> {
     .map(({ id, ...c }) => ({ ...c, openJobs: countBy.get(id) ?? 0, lastOkAt: lastOkBy.get(id) ?? null }))
     .sort((a, b) => a.name.localeCompare(b.name, "sl"));
 }
+
+/** Start of the newest list run that didn't fail, across all companies; null if none yet. */
+export async function getLastRun(): Promise<Date | null> {
+  "use cache";
+  cacheTag(JOBS_TAG);
+  cacheLife("days");
+
+  const run = await db.scrapeRun.findFirst({
+    where: { status: { not: "failed" } },
+    orderBy: { startedAt: "desc" },
+    select: { startedAt: true },
+  });
+  return run?.startedAt ?? null;
+}

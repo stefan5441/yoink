@@ -66,3 +66,19 @@ export function groupByDate<T extends { firstSeenAt: Date }>(
     .filter((b) => buckets[b].length > 0)
     .map((b) => ({ bucket: b, label: DATE_BUCKET_LABELS[b], jobs: buckets[b] }));
 }
+
+const timeOfDay = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+const shortDate = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, day: "numeric", month: "short" });
+
+/** When the scraper last ran, in Ljubljana time: "today 05:12", "yesterday 05:12", "1 Dec 05:12". */
+export function lastRunLabel(then: Date, now: Date): string {
+  const n = daysAgo(then, now);
+  const day = n === 0 ? "today" : n === 1 ? "yesterday" : shortDate.format(then);
+  return `${day} ${timeOfDay.format(then)}`;
+}

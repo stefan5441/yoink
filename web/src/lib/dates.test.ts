@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateBucket, daysAgo, firstSeenLabel, groupByDate } from "./dates";
+import { dateBucket, daysAgo, firstSeenLabel, groupByDate, lastRunLabel } from "./dates";
 
 // Ljubljana is UTC+1 in winter.
 const now = new Date("2026-12-02T10:00:00Z");
@@ -41,5 +41,13 @@ describe("dateBucket / groupByDate", () => {
       ["Today", [1, 2]],
       ["Older", [3]],
     ]);
+  });
+});
+
+describe("lastRunLabel", () => {
+  it("says today or yesterday with Ljubljana time, then a date", () => {
+    expect(lastRunLabel(new Date("2026-12-02T04:12:00Z"), now)).toBe("today 05:12");
+    expect(lastRunLabel(new Date("2026-12-01T04:12:00Z"), now)).toBe("yesterday 05:12");
+    expect(lastRunLabel(new Date("2026-11-28T23:05:00Z"), now)).toBe("29 Nov 00:05");
   });
 });

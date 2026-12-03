@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { LastRun } from "@/components/last-run";
+import { SiteNav } from "@/components/site-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
@@ -16,12 +19,6 @@ export const metadata: Metadata = {
     "IT and design jobs in Slovenia, read daily from the careers pages of Slovenian tech companies.",
 };
 
-const nav = [
-  { href: "/", label: "Jobs" },
-  { href: "/companies", label: "Companies" },
-  { href: "/about", label: "About" },
-] as const;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -31,24 +28,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <header className="border-b">
-            <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4">
-              <Link href="/" className="font-semibold tracking-tight">
+          <header className="sticky top-0 z-40 h-14 border-b bg-background">
+            <div className="mx-auto flex h-full w-full max-w-[1120px] items-center gap-6 px-4">
+              <Link
+                href="/"
+                className="rounded-md text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
                 yoink
               </Link>
-              <nav className="flex items-center gap-4 text-sm text-muted-foreground">
-                {nav.map((item) => (
-                  <Link key={item.href} href={item.href} className="hover:text-foreground">
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
-              <div className="ml-auto">
+              <SiteNav />
+              <div className="ml-auto flex items-center gap-3">
+                <p className="hidden text-xs text-muted-foreground sm:block">
+                  <Suspense fallback={<span>Updated daily</span>}>
+                    <LastRun />
+                  </Suspense>
+                </p>
                 <ThemeToggle />
               </div>
             </div>
           </header>
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+          <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6">{children}</main>
         </ThemeProvider>
       </body>
     </html>
