@@ -22,6 +22,7 @@ Scraping has two stages: a daily **list stage** that only finds jobs on each car
 - Be a polite bot: one list-page load per company per day, one detail fetch per job ever, one request at a time per host, respect robots.txt, use the `JobBot/1.0` User-Agent.
 - Secrets only in `.env` (gitignored), GitHub Actions secrets or Netlify env vars. Never commit them.
 - Keep the lifecycle and classification logic in pure functions, and unit-test them (Vitest).
+- Every UI change in `/web` must follow `docs/ui-guidelines.md`; read it before touching the UI.
 - Small commits with clear messages. Don't refactor beyond the task.
 - When unsure about a product decision, ask instead of guessing.
 
