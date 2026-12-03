@@ -54,7 +54,7 @@ export default function AboutPage() {
         </p>
       </section>
 
-      <section id="bot" className="scroll-mt-6">
+      <section id="bot" className="scroll-mt-20">
         <h2>The bot</h2>
         <p>
           yoink reads pages with a crawler that identifies itself as{" "}
