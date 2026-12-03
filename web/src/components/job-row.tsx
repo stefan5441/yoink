@@ -42,33 +42,34 @@ export function JobRow({ job, now, showCompany = true }: { job: ListedJob; now: 
         href={job.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-3 py-2 text-foreground transition-colors duration-100 visited:text-subtle-foreground hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2"
+        className="grid grid-cols-[minmax(0,1fr)_auto] px-4 py-2 text-foreground md:gap-x-4 md:px-3 transition-colors duration-100 visited:text-subtle-foreground hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2"
       >
         <div className="min-w-0">
           <h3 className="line-clamp-2 text-title leading-tight font-medium md:text-base md:leading-tight">
             {job.title}
             <ArrowUpRightIcon aria-hidden className="ml-1 inline size-3.5 align-[-1px] text-muted-foreground" />
           </h3>
-          <p className="flex min-w-0 flex-wrap items-center gap-x-2 text-meta text-subtle-foreground md:flex-nowrap">
+          <p className="flex min-w-0 items-center gap-x-1 text-meta md:gap-x-2 whitespace-nowrap text-subtle-foreground">
             {meta.map((item, i) => (
               <Sep key={i} first={i === 0}>
                 {item}
               </Sep>
             ))}
             {category && (
-              <Badge variant="outline" className={metaBadge}>
-                {category}
+              <Badge variant="outline" className={`${metaBadge} min-w-8 shrink`}>
+                <span className="truncate">{category}</span>
               </Badge>
             )}
-            <span className="shrink-0 text-muted-foreground tabular-nums md:hidden">
-              <span aria-hidden>· </span>
-              {firstSeen}
-            </span>
             {job.stale && (
               <Badge variant="stale" className={`${metaBadge} md:hidden`}>
                 old posting
               </Badge>
             )}
+            {/* On phones the date ends line 2, short: the "first seen" prefix is for screen readers only. */}
+            <span className="ml-auto shrink-0 pl-2 text-muted-foreground tabular-nums md:hidden">
+              <span className="sr-only">first seen </span>
+              {firstSeen.replace(/^first seen /, "")}
+            </span>
           </p>
           {job.summary && <p className="truncate text-meta text-muted-foreground">{job.summary}</p>}
         </div>
