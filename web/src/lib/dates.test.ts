@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateBucket, daysAgo, firstSeenLabel, groupByDate, lastRunLabel } from "./dates";
+import { checkedLabel, dateBucket, daysAgo, firstSeenLabel, groupByDate, lastRunLabel } from "./dates";
 
 // Ljubljana is UTC+1 in winter.
 const now = new Date("2026-12-02T10:00:00Z");
@@ -49,5 +49,14 @@ describe("lastRunLabel", () => {
     expect(lastRunLabel(new Date("2026-12-02T04:12:00Z"), now)).toBe("today 05:12");
     expect(lastRunLabel(new Date("2026-12-01T04:12:00Z"), now)).toBe("yesterday 05:12");
     expect(lastRunLabel(new Date("2026-11-28T23:05:00Z"), now)).toBe("29 Nov 00:05");
+  });
+});
+
+describe("checkedLabel", () => {
+  it("says today, yesterday, N days ago, or not checked yet", () => {
+    expect(checkedLabel(new Date("2026-12-02T04:00:00Z"), now)).toBe("checked today");
+    expect(checkedLabel(new Date("2026-12-01T04:00:00Z"), now)).toBe("checked yesterday");
+    expect(checkedLabel(new Date("2026-11-28T04:00:00Z"), now)).toBe("checked 4 days ago");
+    expect(checkedLabel(null, now)).toBe("not checked yet");
   });
 });

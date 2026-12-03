@@ -82,3 +82,12 @@ export function lastRunLabel(then: Date, now: Date): string {
   const day = n === 0 ? "today" : n === 1 ? "yesterday" : shortDate.format(then);
   return `${day} ${timeOfDay.format(then)}`;
 }
+
+/** When a company's careers page was last read successfully: "checked today", "checked 3 days ago", … */
+export function checkedLabel(then: Date | null, now: Date): string {
+  if (!then) return "not checked yet";
+  const n = daysAgo(then, now);
+  if (n === 0) return "checked today";
+  if (n === 1) return "checked yesterday";
+  return `checked ${n} days ago`;
+}
