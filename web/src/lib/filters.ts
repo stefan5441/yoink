@@ -133,7 +133,7 @@ export type Facets = {
   categories: Map<string, number>;
   seniorities: Map<string, number>;
   workModes: Map<string, number>;
-  /** Every city a matching job is in, most jobs first. */
+  /** Every city any job is in, with its count against the active filters; most jobs overall first. */
   cities: { name: string; count: number }[];
 };
 
@@ -150,14 +150,18 @@ function countBy(jobs: readonly ListedJob[], key: (j: ListedJob) => string | nul
 export function facetCounts(jobs: readonly ListedJob[], f: Filters): Facets {
   const without = (...d: Dimension[]) => jobs.filter((j) => matches(j, f, d));
 
-  const cityCounts = new Map<string, { name: string; count: number }>();
-  for (const j of without("cities")) {
+  // Every city of every job is listed (0 when nothing matches), in a stable order: most jobs overall first.
+  const cityCounts = new Map<string, { name: string; count: number; total: number }>();
+  for (const j of jobs) {
     for (const name of uniqueCities(j.cities)) {
       const key = name.toLowerCase();
-      const entry = cityCounts.get(key) ?? { name, count: 0 };
-      entry.count++;
+      const entry = cityCounts.get(key) ?? { name, count: 0, total: 0 };
+      entry.total++;
       cityCounts.set(key, entry);
     }
+  }
+  for (const j of without("cities")) {
+    for (const name of uniqueCities(j.cities)) cityCounts.get(name.toLowerCase())!.count++;
   }
 
   return {
@@ -166,6 +170,8 @@ export function facetCounts(jobs: readonly ListedJob[], f: Filters): Facets {
     categories: countBy(without("categories"), (j) => j.category),
     seniorities: countBy(without("seniorities"), (j) => j.seniority),
     workModes: countBy(without("workModes"), (j) => j.workMode),
-    cities: [...cityCounts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "sl")),
+    cities: [...cityCounts.values()]
+      .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "sl"))
+      .map(({ name, count }) => ({ name, count })),
   };
 }

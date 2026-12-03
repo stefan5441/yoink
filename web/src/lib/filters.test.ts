@@ -118,8 +118,10 @@ describe("facetCounts", () => {
     expect(facets.categories.get("backend")).toBeUndefined();
     // the work-mode facet ignores the work-mode filter itself
     expect(facets.workModes.get("hybrid")).toBe(2);
+    // every city is listed, 0 when nothing matches, ordered by jobs overall so the list doesn't jump
     expect(facets.cities).toEqual([
       { name: "Ljubljana", count: 1 },
+      { name: "Koper", count: 0 },
       { name: "Maribor", count: 1 },
     ]);
   });
