@@ -11,6 +11,7 @@ import {
   type WorkMode,
 } from "@yoink/scraper/taxonomy";
 import type { ListedJob } from "./job";
+import { GROUP_LABELS, SENIORITY_LABELS, WORK_MODE_LABELS } from "./labels";
 
 export type Filters = {
   groups: Group[];
@@ -80,6 +81,32 @@ export function serializeFilters(f: Filters): string {
 
 export function isDefault(f: Filters): boolean {
   return serializeFilters(f) === "";
+}
+
+export type FilterChip = { key: string; label: string; next: Filters };
+
+/**
+ * One removable chip per active filter, each with the filters that remain without it. Groups that differ
+ * from the default are one "Show: …" chip that resets them (dropping categories of groups that go away).
+ */
+export function activeFilterChips(f: Filters): FilterChip[] {
+  const chips: FilterChip[] = [];
+  if (!sameSet(f.groups, DEFAULT_GROUPS)) {
+    const groups = [...DEFAULT_GROUPS];
+    chips.push({
+      key: "groups",
+      label: `Show: ${f.groups.length ? f.groups.map((g) => GROUP_LABELS[g]).join(", ") : "nothing"}`,
+      next: { ...f, groups, categories: f.categories.filter((c) => groups.includes(CATEGORIES[c].group)) },
+    });
+  }
+  for (const c of f.categories)
+    chips.push({ key: `cat:${c}`, label: CATEGORIES[c].label, next: toggleFilter(f, "categories", c) });
+  for (const s of f.seniorities)
+    chips.push({ key: `level:${s}`, label: SENIORITY_LABELS[s], next: toggleFilter(f, "seniorities", s) });
+  for (const m of f.workModes)
+    chips.push({ key: `mode:${m}`, label: WORK_MODE_LABELS[m], next: toggleFilter(f, "workModes", m) });
+  for (const c of f.cities) chips.push({ key: `city:${c.toLowerCase()}`, label: c, next: toggleFilter(f, "cities", c) });
+  return chips;
 }
 
 type Dimension = "groups" | "categories" | "seniorities" | "workModes" | "cities";

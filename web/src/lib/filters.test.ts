@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { applyFilters, facetCounts, parseFilters, serializeFilters, toggleFilter } from "./filters";
+import {
+  activeFilterChips,
+  applyFilters,
+  facetCounts,
+  parseFilters,
+  serializeFilters,
+  toggleFilter,
+} from "./filters";
 import type { ListedJob } from "./job";
 
 function job(over: Partial<ListedJob>): ListedJob {
@@ -130,5 +137,32 @@ describe("facetCounts", () => {
     const facets = facetCounts(jobs, parseFilters({ cat: "frontend" }));
     expect(facets.groups.get("business")).toBe(1);
     expect(facets.groups.get("engineering")).toBe(2);
+  });
+});
+
+describe("activeFilterChips", () => {
+  it("is empty for the default view", () => {
+    expect(activeFilterChips(parseFilters({}))).toEqual([]);
+  });
+
+  it("gives one chip per filter, each removing only itself", () => {
+    const f = parseFilters({ cat: "frontend", level: "senior", mode: "remote", city: "Maribor" });
+    const chips = activeFilterChips(f);
+    expect(chips.map((c) => c.label)).toEqual(["Frontend", "Senior", "Remote", "Maribor"]);
+    expect(serializeFilters(chips[0].next)).toBe("level=senior&mode=remote&city=Maribor");
+    expect(serializeFilters(chips[3].next)).toBe("cat=frontend&level=senior&mode=remote");
+  });
+
+  it("shows changed groups as one chip that resets them to the default", () => {
+    const f = parseFilters({ groups: "engineering,product", cat: "frontend,product_owner" });
+    const [show, ...rest] = activeFilterChips(f);
+    expect(show.label).toBe("Show: Engineering, Product & Delivery");
+    expect(show.next.groups).toEqual(["engineering", "design"]);
+    expect(show.next.categories).toEqual(["frontend"]);
+    expect(rest.map((c) => c.label)).toEqual(["Frontend", "Product Owner"]);
+  });
+
+  it("names an empty group selection", () => {
+    expect(activeFilterChips(parseFilters({ groups: "" }))[0].label).toBe("Show: nothing");
   });
 });
