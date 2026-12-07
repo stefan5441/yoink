@@ -249,8 +249,14 @@ const EXTRACT_CONTENT = String.raw`(() => {
   const chrome = [...root.querySelectorAll("nav, [role=navigation], [role=banner], [role=contentinfo], header, footer")]
     .filter((el) => {
       const tag = el.tagName.toLowerCase();
+      const parent = el.parentElement;
       // header/footer inside an article, section or list item can be part of a job card.
-      return !((tag === "header" || tag === "footer") && el.parentElement && el.parentElement.closest("article, section, li"));
+      if (tag === "header" || tag === "footer") return !(parent && parent.closest("article, section, li"));
+      // As in ARIA, a banner/contentinfo role inside main, article, section or aside isn't
+      // page chrome. Some sites put role=contentinfo on every content section.
+      const role = el.getAttribute("role");
+      if (role === "banner" || role === "contentinfo") return !(parent && parent.closest("main, [role=main], article, section, aside"));
+      return true;
     });
   const saved = chrome.map((el) => [el, el.style.getPropertyValue("display"), el.style.getPropertyPriority("display")]);
   for (const el of chrome) el.style.setProperty("display", "none", "important");
