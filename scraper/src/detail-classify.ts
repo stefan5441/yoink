@@ -6,6 +6,7 @@ import { anthropic } from "@ai-sdk/anthropic";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { log } from "./config.js";
+import { capText } from "./text-cap.js";
 import type { DetailClassification } from "./detail-resolve.js";
 import { CATEGORIES, CATEGORY_IDS, GROUPS, SENIORITIES, WORK_MODES } from "./taxonomy.js";
 
@@ -92,11 +93,9 @@ export type ClassifyInput = {
 
 /** The user prompt for one job (ad text cut to MAX_AD_CHARS). */
 export function classifyPrompt(input: ClassifyInput): string {
-  let adText = input.adText ?? NO_AD_TEXT;
-  if (adText.length > MAX_AD_CHARS) {
-    log(`    ad text is ${adText.length} chars; sending the first ${MAX_AD_CHARS}`);
-    adText = adText.slice(0, MAX_AD_CHARS);
-  }
+  const cap = capText(input.adText ?? NO_AD_TEXT, MAX_AD_CHARS);
+  if (cap.truncated) log(`    warning: ad text is ${cap.originalLength} chars; truncated to ${cap.limit}`);
+  const adText = cap.text;
   return [`TITLE: ${input.title}`, `LISTED LOCATION: ${input.listedLocation ?? ""}`, "", "=== AD TEXT ===", adText].join("\n");
 }
 

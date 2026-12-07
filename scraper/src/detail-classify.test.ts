@@ -12,3 +12,11 @@ describe("classifyPrompt", () => {
     expect(p).toBe(`TITLE: Backend Developer\nLISTED LOCATION: \n\n=== AD TEXT ===\n${NO_AD_TEXT}`);
   });
 });
+
+describe("classifyPrompt cap", () => {
+  it("cuts a long ad to 40,000 chars", () => {
+    const p = classifyPrompt({ title: "Dev", listedLocation: null, adText: "y".repeat(100_000) });
+    const ad = p.slice(p.indexOf("=== AD TEXT ===\n") + "=== AD TEXT ===\n".length);
+    expect(ad.length).toBe(40_000);
+  });
+});

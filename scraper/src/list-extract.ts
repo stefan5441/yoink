@@ -8,8 +8,23 @@ import { z } from "zod";
 import { log, type Company } from "./config.js";
 import { LINKS_MARK, TEXT_MARK, formatLinks, type ListFixture } from "./list-fixture.js";
 import { validateListJobs, type ListedJob } from "./list-validate.js";
+import { capText } from "./text-cap.js";
 
-const LARGE_TEXT_CHARS = 150_000;
+/** The user prompt for one careers page (page text cut to MAX_LLM_TEXT_CHARS). */
+export function listPrompt(company: Pick<Company, "name">, fixture: ListFixture): string {
+  const cap = capText(fixture.text);
+  if (cap.truncated) log(`  warning: page text is ${cap.originalLength} chars; truncated to ${cap.limit}`);
+  return [
+    `Company: ${company.name}`,
+    `Careers page: ${fixture.url}`,
+    "",
+    TEXT_MARK,
+    cap.text,
+    "",
+    LINKS_MARK,
+    ...formatLinks(fixture.links),
+  ].join("\n");
+}
 
 const FoundJobsSchema = z.object({
   jobs: z.array(
@@ -51,20 +66,7 @@ export async function findJobs(
   const modelId = process.env.LLM_MODEL;
   if (!modelId) throw new Error("LLM_MODEL is not set (see .env.example)");
   if (fixture.text.length === 0) log("  warning: fixture text is empty");
-  if (fixture.text.length > LARGE_TEXT_CHARS) {
-    log(`  warning: page text is ${fixture.text.length} chars; sending it all`);
-  }
-
-  const prompt = [
-    `Company: ${company.name}`,
-    `Careers page: ${fixture.url}`,
-    "",
-    TEXT_MARK,
-    fixture.text,
-    "",
-    LINKS_MARK,
-    ...formatLinks(fixture.links),
-  ].join("\n");
+  const prompt = listPrompt(company, fixture);
 
   const started = Date.now();
   const result = await generateText({
