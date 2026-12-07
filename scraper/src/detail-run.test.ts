@@ -5,17 +5,16 @@ import { retryDefaults } from "./db-retry.js";
 import type { AdFetcher } from "./detail-fetch.js";
 import { runDetailStage, type CompanyContext } from "./detail-run.js";
 
-vi.mock("./detail-classify.js", () => ({
-  CLASSIFIER_VERSION: 1,
-  classifyJob: async () => ({
-    category: "backend",
-    seniority: "mid",
-    workMode: "hybrid",
-    location: { cities: ["Ljubljana"], countries: ["SI"] },
-    listedLocationParsed: null,
-    summary: "Builds things.",
-  }),
-}));
+const classification = {
+  category: "backend",
+  seniority: "mid",
+  workMode: "hybrid",
+  location: { cities: ["Ljubljana"], countries: ["SI"] },
+  listedLocationParsed: null,
+  summary: "Builds things.",
+};
+const { classifyJob } = vi.hoisted(() => ({ classifyJob: vi.fn() }));
+vi.mock("./detail-classify.js", () => ({ CLASSIFIER_VERSION: 1, classifyJob }));
 
 const timeout = () => Object.assign(new Error("Operation has timed out"), { code: "P1008" });
 const company: Company = { slug: "acme", name: "Acme", careersUrl: "https://acme.si/careers", enabled: true, maxPages: 20, pagination: {} };
@@ -39,6 +38,8 @@ function fakes(opts: { findMany?: () => Promise<unknown>; update?: (args: { wher
 
 beforeEach(() => {
   retryDefaults.sleep = async () => {};
+  classifyJob.mockReset();
+  classifyJob.mockResolvedValue(classification);
 });
 
 describe("runDetailStage", () => {
@@ -71,6 +72,23 @@ describe("runDetailStage", () => {
     expect(counts.get(1)).toEqual({ done: 1, failed: 1 });
     expect(update.mock.calls.find(([a]) => a.where.id === 1)?.[0].data).toEqual({ detailAttempts: 1, detailStatus: "PENDING" });
     expect(update.mock.calls.some(([a]) => a.where.id === 2 && a.data.detailStatus === "DONE")).toBe(true);
+  });
+
+  it("doesn't count an attempt when the LLM is unreachable; the job stays pending", async () => {
+    const down = Object.assign(new Error("Cannot connect to API: other side closed"), { name: "AI_APICallError", isRetryable: true });
+    classifyJob.mockRejectedValueOnce(down);
+    const { db, fetcher, update } = fakes({});
+    const counts = await runDetailStage(db, fetcher, contexts);
+    expect(counts.get(1)).toEqual({ done: 1, failed: 1 });
+    expect(update.mock.calls.some(([a]) => a.where.id === 1)).toBe(false);
+    expect(update.mock.calls.some(([a]) => a.where.id === 2 && a.data.detailStatus === "DONE")).toBe(true);
+  });
+
+  it("still counts an attempt for a non-transient LLM error", async () => {
+    classifyJob.mockRejectedValueOnce(Object.assign(new Error("No object generated"), { name: "AI_NoObjectGeneratedError" }));
+    const { db, fetcher, update } = fakes({});
+    await runDetailStage(db, fetcher, contexts);
+    expect(update.mock.calls.find(([a]) => a.where.id === 1)?.[0].data).toEqual({ detailAttempts: 1, detailStatus: "PENDING" });
   });
 
   it("skips the stage when its jobs can't be loaded", async () => {
