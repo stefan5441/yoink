@@ -1,5 +1,5 @@
 // Job filters, kept in URL query params: ?groups=engineering,design&cat=frontend&level=senior&mode=remote&city=Ljubljana
-// Pure functions, shared by the server (filtering) and the sidebar (building links).
+// Pure functions, shared by the server (filtering) and the filter controls (building links).
 import {
   CATEGORIES,
   GROUPS,
@@ -20,8 +20,6 @@ export type Filters = {
   workModes: WorkMode[];
   cities: string[];
 };
-
-export const DEFAULT_GROUPS: readonly Group[] = ["engineering", "design"];
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -50,20 +48,21 @@ function uniqueCities(cities: readonly string[]): string[] {
 
 const CATEGORY_IDS = Object.keys(CATEGORIES) as Category[];
 
+/** Whether a category belongs to the selected areas (groups); no area selected means every area. */
+export function inSelectedGroups(groups: readonly Group[], category: Category): boolean {
+  return groups.length === 0 || groups.includes(CATEGORIES[category].group);
+}
+
 export function parseFilters(params: SearchParams): Filters {
-  // No groups param means the defaults; an empty one means none.
-  const groups = params.groups === undefined ? [...DEFAULT_GROUPS] : known(GROUPS, params.groups);
+  // Like every other filter, no groups selected means every group.
+  const groups = known(GROUPS, params.groups);
   return {
     groups,
-    categories: known(CATEGORY_IDS, params.cat).filter((c) => groups.includes(CATEGORIES[c].group)),
+    categories: known(CATEGORY_IDS, params.cat).filter((c) => inSelectedGroups(groups, c)),
     seniorities: known(SENIORITIES, params.level),
     workModes: known(WORK_MODES, params.mode),
     cities: uniqueCities(values(params.city)),
   };
-}
-
-function sameSet(a: readonly string[], b: readonly string[]): boolean {
-  return a.length === b.length && a.every((v) => b.includes(v));
 }
 
 /** Query string without the leading "?", "" for the default view. Commas stay readable. */
@@ -71,7 +70,7 @@ export function serializeFilters(f: Filters): string {
   const parts: string[] = [];
   const add = (key: string, vals: readonly string[]) =>
     parts.push(`${key}=${vals.map(encodeURIComponent).join(",")}`);
-  if (!sameSet(f.groups, DEFAULT_GROUPS)) add("groups", f.groups);
+  if (f.groups.length) add("groups", f.groups);
   if (f.categories.length) add("cat", f.categories);
   if (f.seniorities.length) add("level", f.seniorities);
   if (f.workModes.length) add("mode", f.workModes);
@@ -85,20 +84,10 @@ export function isDefault(f: Filters): boolean {
 
 export type FilterChip = { key: string; label: string; next: Filters };
 
-/**
- * One removable chip per active filter, each with the filters that remain without it. Groups that differ
- * from the default are one "Show: …" chip that resets them (dropping categories of groups that go away).
- */
+/** One removable chip per active filter, each with the filters that remain without it. */
 export function activeFilterChips(f: Filters): FilterChip[] {
   const chips: FilterChip[] = [];
-  if (!sameSet(f.groups, DEFAULT_GROUPS)) {
-    const groups = [...DEFAULT_GROUPS];
-    chips.push({
-      key: "groups",
-      label: `Show: ${f.groups.length ? f.groups.map((g) => GROUP_LABELS[g]).join(", ") : "nothing"}`,
-      next: { ...f, groups, categories: f.categories.filter((c) => groups.includes(CATEGORIES[c].group)) },
-    });
-  }
+  for (const g of f.groups) chips.push({ key: `group:${g}`, label: GROUP_LABELS[g], next: toggleFilter(f, "groups", g) });
   for (const c of f.categories)
     chips.push({ key: `cat:${c}`, label: CATEGORIES[c].label, next: toggleFilter(f, "categories", c) });
   for (const s of f.seniorities)
@@ -115,12 +104,12 @@ function toggled<T extends string>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
-/** Turns one value on or off. Turning a group off also drops its categories. */
+/** Turns one value on or off. Narrowing the groups also drops categories outside them. */
 export function toggleFilter(f: Filters, dimension: Dimension, value: string): Filters {
   switch (dimension) {
     case "groups": {
       const groups = GROUPS.filter((g) => toggled(f.groups, value as Group).includes(g));
-      return { ...f, groups, categories: f.categories.filter((c) => groups.includes(CATEGORIES[c].group)) };
+      return { ...f, groups, categories: f.categories.filter((c) => inSelectedGroups(groups, c)) };
     }
     case "categories":
       return { ...f, categories: CATEGORY_IDS.filter((c) => toggled(f.categories, value as Category).includes(c)) };
@@ -139,7 +128,7 @@ export function toggleFilter(f: Filters, dimension: Dimension, value: string): F
 }
 
 function matches(job: ListedJob, f: Filters, skip: readonly Dimension[] = []): boolean {
-  if (!skip.includes("groups") && !f.groups.includes(job.group as Group)) return false;
+  if (!skip.includes("groups") && f.groups.length && !f.groups.includes(job.group as Group)) return false;
   if (!skip.includes("categories") && f.categories.length && !f.categories.includes(job.category as Category)) return false;
   if (!skip.includes("seniorities") && f.seniorities.length && !f.seniorities.includes(job.seniority as Seniority))
     return false;

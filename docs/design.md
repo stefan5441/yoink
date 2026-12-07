@@ -9,7 +9,7 @@ A free, public website that reads the careers pages of about 100 Slovenian IT co
 **Goals**
 
 - One list of the newest jobs in Slovenia across all tracked companies, sorted by first-seen date.
-- Engineering and Design jobs by default. Product & Delivery, IT Operations and Business jobs sit behind toggles.
+- All groups by default; an Area filter narrows to Engineering, Design, Product & Delivery, IT Operations or Business.
 - Filter by category, seniority, work mode and city.
 - New jobs show up within 24 hours of appearing on a careers page.
 - Every job is kept forever (open, closed or stale) so statistics are possible later.
@@ -74,11 +74,11 @@ Every job gets one group, one category, a seniority, a work mode and a location.
 
 | Group              | Categories                                                                                                                                                                                                                  | On the site      |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Engineering        | Frontend · Backend · Full-stack · Mobile · General · DevOps / Cloud / Platform · Data Engineering · Data Science / ML / AI · Data Analytics / BI · QA / Test Automation · Security · Embedded / Hardware · Game Development | Shown by default |
-| Design             | UX/UI & Product Design · Graphic / Visual / Brand · Motion / 3D / Game Art                                                                                                                                                  | Shown by default |
-| Product & Delivery | Product Manager · Product Owner · Project / Delivery Manager · Scrum Master / Agile Coach                                                                                                                                   | Behind a toggle  |
-| IT Operations      | IT Support / Helpdesk · Sysadmin / Network                                                                                                                                                                                  | Behind a toggle  |
-| Business           | Sales · Marketing · HR · Finance · Customer Success · Operations · Other                                                                                                                                                    | Behind a toggle  |
+| Engineering        | Frontend · Backend · Full-stack · Mobile · General · DevOps / Cloud / Platform · Data Engineering · Data Science / ML / AI · Data Analytics / BI · QA / Test Automation · Security · Embedded / Hardware · Game Development | Shown            |
+| Design             | UX/UI & Product Design · Graphic / Visual / Brand · Motion / 3D / Game Art                                                                                                                                                  | Shown            |
+| Product & Delivery | Product Manager · Product Owner · Project / Delivery Manager · Scrum Master / Agile Coach                                                                                                                                   | Shown            |
+| IT Operations      | IT Support / Helpdesk · Sysadmin / Network                                                                                                                                                                                  | Shown            |
+| Business           | Sales · Marketing · HR · Finance · Customer Success · Operations · Other                                                                                                                                                    | Shown            |
 
 **Classification rules**
 
@@ -258,7 +258,8 @@ A small Next.js (App Router) site styled with shadcn/ui and Tailwind: neutral, c
 
 | Route               | Shows                                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
-| `/`                 | Open jobs in Slovenia, newest first, grouped into Today, This week and Older                        |
+| `/`                 | Home: what yoink is and isn't, live numbers, the newest jobs, and links to Jobs and Companies       |
+| `/jobs`             | Open jobs in Slovenia, newest first, grouped into Today, This week and Older                        |
 | `/companies`        | Every tracked company with its open job count, last successful check and a link to its careers page |
 | `/companies/[slug]` | One company's open jobs, like a copy of its careers page, plus "View careers page"                  |
 | `/about`            | What the site is, how it works, how a company can ask to be removed, and the bot page               |
@@ -267,7 +268,7 @@ A small Next.js (App Router) site styled with shadcn/ui and Tailwind: neutral, c
 
 **Layout:** a filter sidebar on desktop that becomes a sheet on mobile, and the job list on the right.
 
-**Filters:** group toggles (Engineering and Design on by default; Product & Delivery, IT Operations and Business off), category, seniority, work mode and city, in URL query params (`?cat=frontend&mode=remote`). A job matches the city filter if any of its `cities` matches. No text search in v1.
+**Filters:** area (group; none selected means all, like every filter), category, seniority, work mode and city, in URL query params (`?cat=frontend&mode=remote`). A job matches the city filter if any of its `cities` matches. No text search in v1.
 
 **Job row:** the title as published, company, category badge, cities and work mode, our one-line summary, "first seen 3 days ago", and an "old posting" badge when stale. Clicking opens the company's own ad. No job detail page on our side.
 

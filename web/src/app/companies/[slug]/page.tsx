@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
 import { JobList, JobListSkeleton } from "@/components/job-list";
+import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { checkedLabel } from "@/lib/dates";
 import { getCompanies, getVisibleJobs } from "@/lib/jobs";
@@ -17,10 +18,10 @@ export async function generateMetadata({ params }: PageProps<"/companies/[slug]"
 
 export default function CompanyPage({ params }: PageProps<"/companies/[slug]">) {
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <Link
         href="/companies"
-        className="inline-flex min-h-11 items-center rounded-sm text-meta text-subtle-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 md:min-h-0"
+        className="mb-2 inline-flex min-h-11 items-center rounded-sm text-meta text-subtle-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 md:min-h-0"
       >
         ← All companies
       </Link>
@@ -43,23 +44,25 @@ async function Company({ params }: Pick<PageProps<"/companies/[slug]">, "params"
 
   return (
     <>
-      <div className="mt-2 mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold">{company.name}</h1>
-          <p className="text-sm text-subtle-foreground tabular-nums">
+      <PageHeader
+        title={company.name}
+        description={
+          <span className="tabular-nums">
             {jobs.length} open {jobs.length === 1 ? "job" : "jobs"} · {checkedLabel(company.lastOkAt, now)}
-          </p>
-        </div>
-        <a
-          href={company.careersUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonVariants({ variant: "outline", className: "h-11 md:h-8" })}
-        >
-          View careers page
-          <ArrowUpRightIcon aria-hidden />
-        </a>
-      </div>
+          </span>
+        }
+        action={
+          <a
+            href={company.careersUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: "outline", className: "h-11 md:h-8" })}
+          >
+            View careers page
+            <ArrowUpRightIcon aria-hidden />
+          </a>
+        }
+      />
       {jobs.length > 0 ? (
         <JobList jobs={jobs} now={now} showCompany={false} />
       ) : (
@@ -83,10 +86,10 @@ async function Company({ params }: Pick<PageProps<"/companies/[slug]">, "params"
 function CompanySkeleton() {
   return (
     <div aria-hidden>
-      <div className="mt-2 mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col">
-          <span className="flex h-[25px] items-center">
-            <span className="h-4 w-40 rounded-sm bg-muted" />
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <span className="flex h-[30px] items-center">
+            <span className="h-5 w-48 rounded-sm bg-muted" />
           </span>
           <span className="flex h-5 items-center">
             <span className="h-3 w-32 rounded-sm bg-muted" />

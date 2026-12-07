@@ -37,9 +37,9 @@ const jobs = [
 const ids = (list: ListedJob[]) => list.map((j) => j.id);
 
 describe("parseFilters", () => {
-  it("defaults to Engineering and Design", () => {
+  it("defaults to no filters", () => {
     expect(parseFilters({})).toEqual({
-      groups: ["engineering", "design"],
+      groups: [],
       categories: [],
       seniorities: [],
       workModes: [],
@@ -51,6 +51,10 @@ describe("parseFilters", () => {
     expect(parseFilters({ groups: "" }).groups).toEqual([]);
   });
 
+  it("keeps every category when no group is selected", () => {
+    expect(parseFilters({ cat: "frontend,sales" }).categories).toEqual(["frontend", "sales"]);
+  });
+
   it("reads comma lists, ignores unknown values and keeps taxonomy order", () => {
     const f = parseFilters({ groups: "business,engineering,nope", level: "senior,junior,x", mode: "remote" });
     expect(f.groups).toEqual(["engineering", "business"]);
@@ -58,8 +62,8 @@ describe("parseFilters", () => {
     expect(f.workModes).toEqual(["remote"]);
   });
 
-  it("drops categories whose group is off", () => {
-    expect(parseFilters({ cat: "frontend,sales" }).categories).toEqual(["frontend"]);
+  it("drops categories outside the selected groups", () => {
+    expect(parseFilters({ groups: "engineering", cat: "frontend,sales" }).categories).toEqual(["frontend"]);
   });
 
   it("dedupes cities case-insensitively, keeping the first spelling", () => {
@@ -83,16 +87,23 @@ describe("serializeFilters", () => {
     );
   });
 
-  it("writes an empty groups param when every group is off", () => {
-    expect(serializeFilters({ ...parseFilters({}), groups: [] })).toBe("groups=");
+  it("leaves out groups when none is selected", () => {
+    expect(serializeFilters({ ...parseFilters({}), groups: [] })).toBe("");
   });
 });
 
 describe("toggleFilter", () => {
-  it("turning a group off drops its categories", () => {
+  it("selecting a group drops categories outside it", () => {
     const f = parseFilters({ cat: "frontend,ux_ui" });
-    const next = toggleFilter(f, "groups", "engineering");
+    const next = toggleFilter(f, "groups", "design");
     expect(next.groups).toEqual(["design"]);
+    expect(next.categories).toEqual(["ux_ui"]);
+  });
+
+  it("deselecting the last group keeps the categories", () => {
+    const f = parseFilters({ groups: "design", cat: "ux_ui" });
+    const next = toggleFilter(f, "groups", "design");
+    expect(next.groups).toEqual([]);
     expect(next.categories).toEqual(["ux_ui"]);
   });
 
@@ -104,8 +115,12 @@ describe("toggleFilter", () => {
 });
 
 describe("applyFilters", () => {
-  it("shows Engineering and Design by default", () => {
-    expect(ids(applyFilters(jobs, parseFilters({})))).toEqual([1, 2, 3]);
+  it("shows every job by default", () => {
+    expect(ids(applyFilters(jobs, parseFilters({})))).toEqual([1, 2, 3, 4]);
+  });
+
+  it("filters by the selected groups", () => {
+    expect(ids(applyFilters(jobs, parseFilters({ groups: "design,business" })))).toEqual([3, 4]);
   });
 
   it("ANDs across filters and ORs within one", () => {
@@ -124,7 +139,7 @@ describe("facetCounts", () => {
     expect(facets.categories.get("frontend")).toBe(1);
     expect(facets.categories.get("backend")).toBeUndefined();
     // the work-mode facet ignores the work-mode filter itself
-    expect(facets.workModes.get("hybrid")).toBe(2);
+    expect(facets.workModes.get("hybrid")).toBe(3);
     // every city is listed, 0 when nothing matches, ordered by jobs overall so the list doesn't jump
     expect(facets.cities).toEqual([
       { name: "Ljubljana", count: 1 },
@@ -133,7 +148,7 @@ describe("facetCounts", () => {
     ]);
   });
 
-  it("counts groups that are off, ignoring the category filter", () => {
+  it("counts groups, ignoring the category filter", () => {
     const facets = facetCounts(jobs, parseFilters({ cat: "frontend" }));
     expect(facets.groups.get("business")).toBe(1);
     expect(facets.groups.get("engineering")).toBe(2);
@@ -153,16 +168,11 @@ describe("activeFilterChips", () => {
     expect(serializeFilters(chips[3].next)).toBe("cat=frontend&level=senior&mode=remote");
   });
 
-  it("shows changed groups as one chip that resets them to the default", () => {
+  it("gives one chip per selected group; removing one drops categories outside the rest", () => {
     const f = parseFilters({ groups: "engineering,product", cat: "frontend,product_owner" });
-    const [show, ...rest] = activeFilterChips(f);
-    expect(show.label).toBe("Show: Engineering, Product & Delivery");
-    expect(show.next.groups).toEqual(["engineering", "design"]);
-    expect(show.next.categories).toEqual(["frontend"]);
-    expect(rest.map((c) => c.label)).toEqual(["Frontend", "Product Owner"]);
-  });
-
-  it("names an empty group selection", () => {
-    expect(activeFilterChips(parseFilters({ groups: "" }))[0].label).toBe("Show: nothing");
+    const chips = activeFilterChips(f);
+    expect(chips.map((c) => c.label)).toEqual(["Engineering", "Product & Delivery", "Frontend", "Product Owner"]);
+    expect(chips[1].next.groups).toEqual(["engineering"]);
+    expect(chips[1].next.categories).toEqual(["frontend"]);
   });
 });

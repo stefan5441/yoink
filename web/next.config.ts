@@ -15,7 +15,16 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@yoink/scraper"],
   // The scraper's User-Agent points to /bot.
   async redirects() {
-    return [{ source: "/bot", destination: "/about#bot", permanent: false }];
+    return [
+      { source: "/bot", destination: "/about#bot", permanent: false },
+      // The jobs list used to live at /. Old shared filter links (any filter param) go to /jobs; the query carries over.
+      ...["groups", "cat", "level", "mode", "city"].map((key) => ({
+        source: "/",
+        has: [{ type: "query" as const, key }],
+        destination: "/jobs",
+        permanent: true,
+      })),
+    ];
   },
   turbopack: {
     rules: {

@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
+import { PageHeader } from "@/components/page-header";
 import { Tooltip } from "@/components/ui/tooltip";
 import { checkedLabel, daysAgo } from "@/lib/dates";
 import { getCompanies, type CompanyListing } from "@/lib/jobs";
@@ -15,9 +16,8 @@ const HEALTHY_DAYS = 3;
 
 export default function CompaniesPage() {
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="text-xl font-semibold">Companies</h1>
-      <p className="mt-1 mb-6 text-sm text-subtle-foreground">Every company whose careers page yoink reads each day.</p>
+    <div>
+      <PageHeader title="Companies" description="Every company whose careers page yoink reads each day." />
       <Suspense fallback={<CompanyListSkeleton />}>
         <CompanyList />
       </Suspense>
@@ -67,7 +67,7 @@ function CompanyRow({ company: c, now }: { company: CompanyListing; now: Date })
   return (
     <li
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-3 py-2 md:grid-cols-[minmax(0,1fr)_5rem_9rem_auto]",
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-3 py-2 md:grid-cols-[minmax(0,1fr)_6rem_10rem_auto] md:gap-x-6",
         healthy ? "text-subtle-foreground" : "text-muted-foreground",
       )}
     >

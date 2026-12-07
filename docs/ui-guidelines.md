@@ -4,14 +4,14 @@ The rulebook for every change to `/web`. Read this before touching any UI. When 
 
 ## 1. Who it's for and what they do
 
-- **Users:** people looking for IT and design jobs in Slovenia. Many check every few days. Many are on their phone.
+- **Users:** people looking for a job at a Slovenian IT company. Many check every few days. Many are on their phone.
 - **The one main task:** scan the newest jobs → narrow them down → open the company's ad. Everything on the page serves this. Nothing competes with it.
-- **The feeling:** a fast, calm, trustworthy list. Like a well-made tool (Linear, GitHub issues), not a marketing site.
+- **The feeling:** a fast, calm, trustworthy tool (Linear, GitHub issues), not a marketing site.
 
 ## 2. Principles (in priority order)
 
-1. **Scan speed.** A user should take in 12+ jobs per laptop screen and understand each in under a second.
-2. **Content first, chrome quiet.** The job titles are the loudest thing on the page. UI elements (filters, badges, borders) are visually quieter than content.
+1. **Scan speed.** Each job card is understood in under a second: category color, title, company, place, work mode.
+2. **Content first, chrome quiet.** The job titles are the loudest text on the page. The category badge is the one colored element on a card, so areas can be told apart at a glance; everything else (filters, borders, meta) stays quieter than content.
 3. **One way to do each thing.** No duplicate controls, no hidden gestures.
 4. **Instant and predictable.** Filters apply immediately, never reset unexpectedly, and survive reload and sharing (URL state).
 5. **Honest.** We copy from careers pages; we always say where a job comes from and how fresh our data is.
@@ -20,76 +20,108 @@ The rulebook for every change to `/web`. Read this before touching any UI. When 
 
 ### Typography
 
-- One font family: **Geist Sans** (Next.js default). **Geist Mono** only for nothing — no mono in the UI.
-- Sizes (px): 12 · 13 · 14 · 16 · 20 · 24. Body text 14. Job title 15–16. Page title 20–24.
-- Weights: 400 (text), 500 (job titles, labels), 600 (page title only). Never 700+.
+- One font family: **Geist Sans** (Next.js default). No mono in the UI.
+- Sizes (px): 12 · 13 · 14 · 16 · 20 · 24. Body text 14. Job title 16. Section titles 20. Page title and stat numbers 24. The home headline (36/48) and the wordmark (20) are the only exceptions, see §4.
+- Weights: 400 (text), 500 (job titles, section titles, labels), 600 (page titles, the home headline, home stat numbers). 700 only for the wordmark.
 - Numbers (counts, dates) use `tabular-nums`.
 - Line height: 1.4 for text, 1.25 for titles.
 
 ### Color
 
 - Neutral greys from shadcn's `zinc` scale for everything by default.
-- **One accent color** (a calm blue), used only for: focus rings, selected filter checkboxes, links in prose. Never for decoration.
+- **One accent color** (a calm blue, `--brand`), used only for: focus rings, selected filter checkboxes, links in prose. Never for decoration.
 - Text has 3 levels only: primary (titles), secondary (company, meta), muted (dates, counts).
-- Category badges are **neutral** (grey outline, secondary text). No rainbow of category colors.
-- The only colored badge is **"old posting"** (stale): muted amber.
+- **Category badges are colored**, one solid color per category (`.category-badge` in `globals.css`, hue from `lib/category-style.ts`). Each category in taxonomy order turns the hue by the golden angle (~137.5°), so neighbouring categories land far apart. Light: `oklch(0.52 0.15 hue)` with white text. Dark: `oklch(0.4 0.09 hue)` with a lightly tinted near-white text. Both pass AA at 12px. An unknown category is grey. Don't add hand-picked colors per category.
+- **"Old posting"** (stale) is a muted amber badge.
+- **The wordmark** uses a blue → violet gradient (`blue-600 → violet-600`, `blue-400 → violet-400` in dark). It's the only gradient in the UI.
 - Light and dark mode both first-class. Dark mode is not just inverted: backgrounds are near-black (`zinc-950`), not pure black.
 - Contrast meets WCAG AA (4.5:1 for text, 3:1 for UI elements) in both modes.
+
+### Depth (surfaces and shadows)
+
+Layered surfaces instead of one flat background. All of it lives in one `html.depth` block in `globals.css`, switched on by the `depth` class on `<html>` (`app/layout.tsx`); components only use its variables.
+
+- **Light:** a faintly grey page (`--background`, between `zinc-50` and `zinc-100`) with white raised surfaces (`--card`): the header, cards, panels and controls.
+- **Dark:** shadows barely show, so surfaces step up in lightness instead: page `zinc-950`, cards a step above (`--card`), and a slightly softer `--border`.
+- **Shadows, only these:** `--card-shadow` on cards and panels, `--card-shadow-hover` on clickable cards when hovered, `--control-shadow` on the header, filter buttons, outline buttons and small raised badges. Overlays (popover, sheet) keep shadcn's own shadow. Always use the variables with a `none` fallback (`shadow-[var(--card-shadow,none)]`) so dropping the `depth` class brings back the flat look.
 
 ### Spacing & shape
 
 - 4px grid. Use only: 4, 8, 12, 16, 24, 32, 48.
-- Corner radius: 6px for inputs/badges/buttons, 8px max anywhere. No pill shapes except tiny badges.
-- Borders: 1px, subtle (`zinc-200` light / `zinc-800` dark). **No shadows** except on overlays (sheet, popover).
-- Max content width ~1120px, centered. Sidebar 232px.
+- Corner radius: 6px for inputs, badges and buttons; 8px for cards, panels and popovers; 8px max anywhere. No pill shapes except tiny badges and dots.
+- Borders: 1px, subtle (`zinc-200` light, `--border` in dark).
+- Cards and panels: 24px padding, 24px gap between them.
+- Max content width 1120px, centered, set once in the root layout. **Every page uses that full width**, the same as the Jobs page; pages never set their own narrower `max-w-*`.
 
 ### Motion
 
-- Only functional motion: hover background (100ms), sheet/collapsible open (150–200ms ease-out).
-- No animations on page load, no hover lift/scale, no skeleton shimmer longer than needed.
+- Only functional motion: hover color, border and shadow (100ms), sheet/collapsible/popover open (150–200ms ease-out).
+- No animations on page load, no hover lift/scale/translate, no skeleton shimmer longer than needed.
 - Respect `prefers-reduced-motion`.
 
 ## 4. Layout
 
+### Page frame
+
+- The header stays at the top and `<main>` is the scroll container below it (the body is `h-dvh`, overflow hidden). Sticky elements inside pages stick to the top of `<main>` (`top-0`), not below a 56px offset.
+
 ### Header
 
-- Left: `yoink` wordmark, then nav: Jobs · Companies · About.
-- Right: a muted line "Updated daily · last run: today 05:12" (from the latest successful ScrapeRun), then the theme toggle.
-- Header is sticky, 56px tall, with a bottom border. No background blur effects.
+- Left: `yoink` wordmark (links home), then nav: Jobs · Companies · About. The current page gets a 2px bar on the header's bottom border (foreground color); on the home page the wordmark is current and its bar uses the wordmark gradient.
+- The wordmark is the one exception to the type rules: 20px, bold (700), wide letter-spacing, gradient text (see Color).
+- Right: a muted line "Updated daily · last run: today 05:12" (from the latest successful ScrapeRun), then the theme toggle. On phones the line moves to the top of the Jobs page.
+- 56px tall, `--card` background, a bottom border and `--control-shadow`. No background blur effects.
 
-### Jobs page (`/`)
+### Page header
 
-- Desktop: sidebar (filters) left, list right. Sidebar is sticky and scrolls independently if taller than the screen.
-- Above the list: the result count ("58 jobs in Slovenia") and an **active-filters row**: one removable chip per active filter ("Frontend ✕", "Remote ✕") plus "Clear all". Hidden when no filter is active.
-- Date groups ("Today", "This week", "Older") are small muted section headers, sticky under the site header while scrolling their section.
+- Every page except home opens with the same header (`PageHeader`): title (24px, weight 600, line-height 1.25, tight tracking), then one line of secondary text (14px). An optional action sits on the right (the company page's "View careers page ↗"). 24px from the header to the content.
+- Titles: "Jobs", "Companies", "About yoink", and the company name on a company page.
 
-### Job row (the most important component)
+### Home page (`/`)
 
-- A row, not a card: full width, separated by a 1px border, ~64–76px tall on desktop.
-- **Line 1:** job title (as published, 15–16px, weight 500, primary). The title is the link.
-- **Line 2 (13–14px, secondary):** company · location · work mode · category badge.
-- **Line 3 (13px, muted, one line, truncated with ellipsis):** our summary.
-- **Right side, top-aligned:** "first seen …" (13px, muted, tabular-nums), and the "old posting" badge if stale.
-- The **whole row is clickable** (one link covering the row), opens the company's ad in a new tab (`target="_blank" rel="noopener noreferrer"`), with a small external-link icon after the title.
-- Hover: subtle background (`zinc-50` / `zinc-900`). Focus: visible accent focus ring on the row.
-- **Visited jobs** (`:visited`) show the title in secondary color, so users see what they already opened.
+The way in: what yoink is, live numbers, a few of the newest jobs, and links to Jobs and Companies. The `yoink` wordmark links here and is marked as the current page; the nav has no Home item.
+
+- Sections, 48px apart, top to bottom: intro (headline, one line, "Browse N jobs" + "See all N companies") · numbers panel (open jobs, companies, new this week, last checked; 2×2 on phones, 4 across on desktop) · "New this week" (or "Latest jobs" when nothing is new): the newest 6 job cards in the same grid as `/jobs` (3 on phones) + "See all jobs" · "Jobs by area": a panel with a neutral grey bar per area, each row opens `/jobs?groups=…` · what yoink is / isn't (two panels) · how it works (3 numbered steps) · "A side project, not a business" · Jobs and Companies destination cards.
+- **Exceptions, this page only:** the intro is a hero, and its headline uses a display size (36px mobile, 48px desktop, weight 600, tight tracking). Everything else stays on the normal scale and the rest of this file. Copy stays plain: no marketing language.
+- Without jobs, the newest jobs and areas are hidden; the rest stays.
+
+### Jobs page (`/jobs`)
+
+- Desktop: the filter bar (see Filters) above the list. The result count is announced to screen readers only; there's no visible count on desktop.
+- Under the filter bar: an **active-filters row**: one removable chip per active filter ("Frontend ✕", "Remote ✕") plus "Clear all". Hidden when no filter is active.
+- The list: date groups ("Today", "This week", "Older") with small muted section headers, sticky at the top of the scroll area while scrolling their section. Each group is a grid of job cards.
+
+### Job list grid
+
+- 1 column on phones, 2 from 768px, 3 from 1024px. 24px gaps. Cards in a row stretch to the same height.
+- The same grid is used on `/jobs`, a company page and the home page.
+
+### Job card (the most important component)
+
+- A card: `--card` background, 1px border, 8px radius, 24px padding, `--card-shadow`. Contents top to bottom, 16px apart:
+  - **Top row:** the colored category badge (24px tall, 12px text, weight 500, truncates) on the left; on the right "first seen …" (13px, muted, tabular-nums), with the "old posting" badge under it if stale.
+  - **Title:** as published, 16px, weight 500, primary, 2 lines max then ellipsis, with a small external-link icon after it.
+  - **Meta list (13px, secondary), one line each, with a 16px muted icon:** company (building), place (map pin; the cities, or "Slovenia"), work mode (briefcase on-site, laptop hybrid, house remote; left out when unspecified). Each line truncates.
+  - **Summary:** ours, 13px, muted, 2 lines max, pushed to the bottom of the card.
+- The **whole card is one link** to the company's ad, opening in a new tab (`target="_blank" rel="noopener noreferrer"`).
+- Hover: the border darkens to `--input` and the shadow grows to `--card-shadow-hover` (in dark, the background steps to `--card-hover`). No movement. Focus: visible accent focus ring around the card.
+- **Visited jobs** (`:visited`) show the text in secondary color, so users see what they already opened.
 - Show text exactly as stored: titles as published (including ALL CAPS), location as stored, summary always shown.
 
-### Filters (sidebar)
+### Filters (desktop)
 
-- Sections, each with a small uppercase muted label: **Show** (groups) · **Category** · **Seniority** · **Work mode** · **City**.
-- **Show** and **Category** open by default. **Seniority**, **Work mode** and **City** are collapsible, closed by default, and open automatically when one of their filters is active. A collapsed section shows how many of its filters are active ("Seniority · 2").
-- Each option: checkbox, label, count on the right (muted, tabular-nums). Count = jobs matching if this option were added.
+- A row of dropdown buttons above the list: **Area** (the group) · **Category** · **Seniority** · **Work mode** · **City**. Buttons are 32px tall, `--card` background, `--control-shadow`; an active one shows its count in primary text ("Seniority · 2").
+- Each opens a popover (256px wide) with a search field on top, then checkbox options with the count on the right (muted, tabular-nums). Count = jobs matching if this option were added. The search resets when the popover closes.
 - Options with 0 matches are shown disabled (muted), not hidden, so the list doesn't jump.
-- **Category** lists only categories from the enabled groups.
-- Filters apply instantly on click. No "Apply" button on desktop. State lives in the URL; back/forward works.
+- Every filter starts with nothing selected, which means all jobs. **Category** lists only categories from the selected areas (all, when none is selected).
+- Filters apply instantly on click. No "Apply" button on desktop. State lives in the URL; back/forward works. While the new list loads, the filter controls dim.
 - Changing filters keeps the user near the top of the list, never at a random scroll position.
 
 ### Mobile (< 768px)
 
-- No sidebar. A sticky bar under the header: "Filters" button (with active count, e.g. "Filters · 3") and the result count.
-- Filters open in a **bottom sheet** with the same sections, and a sticky footer button: **"Show 23 jobs"** (live count) + "Clear all".
-- Job rows: same 3 lines; "first seen" moves to line 2's end. Touch targets at least 44px tall.
+- No filter bar. A sticky bar at the top of the scroll area: "Filters" button (with active count, e.g. "Filters · 3") and the result count.
+- Filters open in a **bottom sheet** with the same five filters as sections (Area and Category open; Seniority, Work mode and City collapsible, opening when one of their filters is active), and a sticky footer button: **"Show 23 jobs"** (live count) + "Clear all".
+- Job cards: the same card in one column. Touch targets at least 44px tall.
 - No horizontal scrolling, ever.
 
 ### Companies page (`/companies`)
@@ -99,21 +131,21 @@ The rulebook for every change to `/web`. Read this before touching any UI. When 
 
 ### Company page (`/companies/[slug]`)
 
-- Header: company name, "N open jobs", "View careers page ↗", last checked.
-- Then the same job rows as `/`, without the company name on line 2.
+- "← All companies", then the page header: company name, "N open jobs · last checked", and "View careers page ↗" on the right.
+- Then the same job grid as `/jobs`, without the company line on the cards.
 
 ## 5. States (every list needs all of these)
 
 - **Empty because of filters:** "No jobs match these filters." + the active-filter chips + a "Clear all filters" button.
 - **Empty company:** "No open jobs at {company} right now." + link to their careers page.
-- **Loading:** skeleton rows with the same height as real rows (no layout shift). No spinners in the list.
+- **Loading:** skeleton cards in the same grid and the same height as real cards (no layout shift). No spinners in the list.
 - **Error:** one calm line ("Couldn't load jobs. Try again in a minute.") + retry button. Never a stack trace.
-- **Long content:** long titles wrap to 2 lines max on desktop, then ellipsis; long company/location text truncates, never pushes the date off the row.
+- **Long content:** titles and summaries stop at 2 lines with an ellipsis; company, place and category truncate on one line and never push "first seen" out of the card.
 
 ## 6. Accessibility (non-negotiable)
 
 - Semantic HTML: the job list is a `<ul>`, each job an `<li>` with one `<a>`. Filters are real `<input type="checkbox">` with `<label>`, grouped in `<fieldset>` with a `<legend>`.
-- Full keyboard use: Tab through filters and rows, Enter opens a job, Esc closes the sheet. Visible focus everywhere.
+- Full keyboard use: Tab through filters and cards, Enter opens a job, Esc closes the popover and the sheet. Visible focus everywhere.
 - The result count updates are announced (`aria-live="polite"`).
 - Icons have accessible names or are `aria-hidden` next to text.
 - Works at 200% zoom.
@@ -127,15 +159,16 @@ The rulebook for every change to `/web`. Read this before touching any UI. When 
 ## 8. Copy & tone
 
 - Plain, short, lowercase-friendly UI copy. "first seen 2 days ago", "Clear all", "Show 23 jobs".
-- No marketing language ("Discover your dream career!"). The About page explains in 3 short paragraphs.
+- No marketing language ("Discover your dream career!"). The About page is short: what yoink is, what it isn't, how it works, what's stored, the bot.
 - English UI. Job content stays exactly as published.
 
 ## 9. Never do
 
-- No cards with heavy padding, no card inside card, no shadows on list items.
-- No gradients, glassmorphism, glows, or background blobs.
-- No colored category badges, no emoji in the UI.
-- No hero section, no illustrations, no stock photos, no company logos.
+- No card inside a card. No padding beyond 24px on cards.
+- No shadows other than the depth variables (§3) and overlays. No hover lift or scale.
+- No gradients except the wordmark. No glassmorphism, glows or background blobs.
+- No colors on badges other than the category color and the stale amber. No emoji in the UI.
+- No hero section (except the home page intro, see §4), no illustrations, no stock photos, no company logos.
 - No infinite scroll (the list is small; show all, grouped by date).
 - No modals for job details: the company's own ad is the detail page.
 - No changing stored text (titles, summaries, locations) for display.

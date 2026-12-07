@@ -4,7 +4,7 @@ import { ChevronDownIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { CATEGORIES, GROUPS, SENIORITIES, WORK_MODES, type Category } from "@yoink/scraper/taxonomy";
 import { useFilterNavigation } from "@/components/use-filter-navigation";
-import { toggleFilter, type Filters } from "@/lib/filters";
+import { inSelectedGroups, toggleFilter, type Filters } from "@/lib/filters";
 import { GROUP_LABELS, SENIORITY_LABELS, WORK_MODE_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +27,7 @@ export function FilterPanel({ filters, counts }: { filters: Filters; counts: Fac
   const toggle = (dimension: Dimension, value: string) => go(toggleFilter(filters, dimension, value));
 
   // Only categories of the groups shown; options with no matches stay, disabled, so the list doesn't jump.
-  const categories = (Object.keys(CATEGORIES) as Category[]).filter((c) => filters.groups.includes(CATEGORIES[c].group));
+  const categories = (Object.keys(CATEGORIES) as Category[]).filter((c) => inSelectedGroups(filters.groups, c));
   const selectedCities = new Set(filters.cities.map((c) => c.toLowerCase()));
   // Selected cities first, so they stay visible when the list is cut short.
   const cities = [
@@ -43,7 +43,7 @@ export function FilterPanel({ filters, counts }: { filters: Filters; counts: Fac
       className="flex flex-col gap-6 transition-opacity duration-100 data-[pending=true]:opacity-60"
       data-pending={pending}
     >
-      <Section title="Show">
+      <Section title="Area">
         {GROUPS.map((g) => (
           <Option
             key={g}

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
 import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import { Suspense } from "react";
 import { LastRun } from "@/components/last-run";
-import { SiteNav } from "@/components/site-nav";
+import { SiteNav, Wordmark } from "@/components/site-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
@@ -14,28 +13,18 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: { default: "yoink — IT and design jobs in Slovenia", template: "%s · yoink" },
-  description:
-    "IT and design jobs in Slovenia, read daily from the careers pages of Slovenian tech companies.",
+  title: { default: "yoink · Open jobs from Slovenian IT careers pages", template: "%s · yoink" },
+  description: "Every open job at Slovenian IT companies, read daily from their own careers pages.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${geistSans.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col">
+    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} depth h-full antialiased`}>
+      <body className="flex flex-col h-dvh overflow-hidden">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <header className="sticky top-0 z-40 h-14 border-b bg-background">
-            <div className="mx-auto flex h-full w-full max-w-[1120px] items-center gap-6 px-4">
-              <Link
-                href="/"
-                className="rounded-md text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                yoink
-              </Link>
+          <header className="z-40 h-14 shrink-0 border-b bg-card shadow-[var(--control-shadow,none)]">
+            <div className="mx-auto flex h-full w-full max-w-[1120px] items-center gap-6 px-4 sm:gap-12">
+              <Wordmark />
               <SiteNav />
               <div className="ml-auto flex items-center gap-3">
                 <p className="hidden text-xs text-muted-foreground sm:block">
@@ -47,7 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
             </div>
           </header>
-          <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 py-6">{children}</main>
+          <main className="flex-1 min-h-0 overflow-y-auto">
+            <div className="mx-auto px-4 py-6 w-full max-w-[1120px]">{children}</div>
+          </main>
         </ThemeProvider>
       </body>
     </html>

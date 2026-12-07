@@ -127,6 +127,50 @@
   }
 }
 
+/*
+ * Category badges: one solid color per category, from its hue (lib/category-style.ts). Light: a clear,
+ * saturated mid-tone with white text. Dark: darker and less saturated so it doesn't glow on zinc-950,
+ * with a lightly tinted near-white text. Both pass AA for 12px text. No hue (unknown category): grey.
+ */
+.category-badge {
+  background-color: oklch(0.52 0.15 var(--category-hue, 0));
+  color: oklch(0.99 0 0);
+}
+.dark .category-badge {
+  background-color: oklch(0.4 0.09 var(--category-hue, 0));
+  color: oklch(0.95 0.02 var(--category-hue, 0));
+}
+.category-badge:not([style*="--category-hue"]) {
+  background-color: var(--muted);
+  color: var(--foreground);
+}
+
+/*
+ * Depth: layered surfaces instead of one flat background. Everything is in this block and switched on by
+ * the `depth` class on <html> (app/layout.tsx); drop that class to go back to the flat look.
+ * Light: a faintly grey page, white raised surfaces (header, cards, controls) with soft shadows.
+ * Dark: shadows barely show, so surfaces step up in lightness instead (page zinc-950, cards ~zinc-900).
+ */
+html.depth {
+  --background: oklch(0.975 0.002 286); /* page: between zinc-50 and zinc-100 */
+  --card: oklch(1 0 0);
+  --hover: oklch(0.967 0.001 286.375); /* zinc-100 */
+  --card-hover: var(--card); /* cards lift with a shadow on hover instead of tinting */
+  --card-shadow: 0 1px 2px oklch(0.21 0.006 286 / 0.05), 0 1px 3px oklch(0.21 0.006 286 / 0.07);
+  --card-shadow-hover: 0 2px 4px oklch(0.21 0.006 286 / 0.06), 0 6px 16px oklch(0.21 0.006 286 / 0.09);
+  --control-shadow: 0 1px 2px oklch(0.21 0.006 286 / 0.05);
+}
+html.depth.dark {
+  --background: oklch(0.141 0.005 285.823); /* zinc-950 */
+  --card: oklch(0.185 0.006 285.9); /* a step above the page */
+  --hover: oklch(0.225 0.006 285.9);
+  --card-hover: oklch(0.205 0.006 285.9);
+  --border: oklch(0.255 0.006 286); /* a touch softer than zinc-800 on the raised surfaces */
+  --card-shadow: 0 1px 2px oklch(0 0 0 / 0.4);
+  --card-shadow-hover: 0 4px 16px oklch(0 0 0 / 0.5);
+  --control-shadow: 0 1px 2px oklch(0 0 0 / 0.3);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
