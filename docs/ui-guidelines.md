@@ -4,7 +4,7 @@ The rulebook for every change to `/web`. Read this before touching any UI. When 
 
 ## 1. Who it's for and what they do
 
-- **Users:** people looking for a job at a Slovenian IT company. Many check every few days. Many are on their phone.
+- **Users:** people looking for an IT job in Slovenia, at a local or international company. Many check every few days. Many are on their phone.
 - **The one main task:** scan the newest jobs → narrow them down → open the company's ad. Everything on the page serves this. Nothing competes with it.
 - **The feeling:** a fast, calm, trustworthy tool (Linear, GitHub issues), not a marketing site.
 

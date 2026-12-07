@@ -1,6 +1,6 @@
 # yoink
 
-Every open job at Slovenian IT companies, read daily from their own careers pages.
+Every open job in Slovenia at IT companies hiring here, Slovenian or not, read daily from their own careers pages.
 
 - Design: [docs/design.md](docs/design.md)
 - Build plan: [docs/build-plan.md](docs/build-plan.md)

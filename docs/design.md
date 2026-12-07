@@ -1,10 +1,10 @@
 # yoink — Technical Design
 
-Version 2, Dec 1, 2026. Changed from v1: scraping is now two stages, a daily **list stage** that only finds jobs and a once-per-job **detail stage** that opens each job's own page and classifies it from the full ad.
+Version 2, Dec 1, 2026. Changed from v1: scraping is now two stages, a daily **list stage** that only finds jobs and a once-per-job **detail stage** that opens each job's own page and classifies it from the full ad. Dec 7, 2026: companies are IT companies hiring in Slovenia, Slovenian or not, and an EU-only job is no longer shown (migration `eu_remote_not_in_slovenia` cleared `inSlovenia` on stored ones).
 
 ## Overview and goals
 
-A free, public website that reads the careers pages of about 100 Slovenian IT companies every day and shows their open jobs in one place, as if someone had browsed every careers page by hand, and clicked into every job. Each company's careers page is the only source, and every job links straight back to the company's own ad.
+A free, public website that reads the careers pages of about 100 IT companies hiring in Slovenia, Slovenian or not, every day and shows their open jobs in Slovenia in one place, as if someone had browsed every careers page by hand, and clicked into every job. Each company's careers page is the only source, and every job links straight back to the company's own ad.
 
 **Goals**
 
@@ -92,7 +92,7 @@ Every job gets one group, one category, a seniority, a work mode and a location.
 
 **Work mode:** On-site · Hybrid · Remote · Unspecified.
 
-**Location rule:** a job is shown only if Slovenia is one of its locations. "Remote, Slovenia" is shown. "Remote (EU)" from a Slovenian company is shown for now, and may be removed later if it adds clutter. Jobs located only abroad are stored but never shown.
+**Location rule:** a job is shown only if Slovenia is one of its locations. "Remote, Slovenia" is shown. "Remote (EU)" is shown only if the ad also names Slovenia or a Slovenian city (countries `["SI","EU"]`); an EU-only job is not. Jobs located only abroad or only EU-wide are stored but never shown.
 
 **Location priority** (pure function `resolveLocation`, unit-tested): the detail page's job location wins, then the list page's `listedLocation`, then the default `countries = ["SI"]`, `locationInferred = true`, no cities. Office lists, footers and a page-wide address never count as a job's location.
 

@@ -1,6 +1,6 @@
 # yoink
 
-A free public site listing every open job at about 100 Slovenian IT companies, read daily from their own careers pages.
+A free public site listing every open job in Slovenia at about 100 IT companies hiring here, Slovenian or not, read daily from their own careers pages.
 
 Scraping has two stages: a daily **list stage** that only finds jobs on each careers page (`title`, `url`, `listedLocation`), and a once-per-job **detail stage** that opens each new job's own ad and classifies it (category, seniority, work mode, location, summary). Never classify from the list page.
 
