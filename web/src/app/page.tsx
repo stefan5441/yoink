@@ -44,8 +44,8 @@ function Intro() {
         Every open IT job in Slovenia, straight from the companies&apos; own careers pages.
       </h1>
       <p className="max-w-2xl text-base text-subtle-foreground">
-        yoink checks the careers pages of Slovenian IT companies every day and puts all their open jobs in one
-        list. No job board in between, no reposts, no sign-up.
+        yoink checks the careers pages of IT companies hiring in Slovenia every day and lists the jobs based
+        here. No job board in between, no reposts, no sign-up.
       </p>
       <Suspense fallback={<IntroButtons />}>
         <IntroButtonsWithCounts />
@@ -241,7 +241,7 @@ function IsIsnt() {
         title="What yoink is"
         icon={CheckIcon}
         items={[
-          "Every Slovenian IT company's careers page, checked every day, so you don't have to.",
+          "The careers pages of IT companies hiring in Slovenia, local or not, checked every day so you don't have to.",
           "All their open jobs in one list.",
           "Used alongside MojeDelo, LinkedIn and Facebook groups. It replaces going through careers pages one by one.",
         ]}

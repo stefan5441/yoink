@@ -13,8 +13,8 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: { default: "yoink · Open jobs from Slovenian IT careers pages", template: "%s · yoink" },
-  description: "Every open job at Slovenian IT companies, read daily from their own careers pages.",
+  title: { default: "yoink · Open IT jobs in Slovenia, from company careers pages", template: "%s · yoink" },
+  description: "Every open job in Slovenia at IT companies hiring here, read daily from their own careers pages.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

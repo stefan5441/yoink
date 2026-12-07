@@ -21,7 +21,10 @@ export default function AboutPage() {
           <section>
             <h2>What yoink is</h2>
             <ul>
-              <li>Every Slovenian IT company&apos;s careers page, checked every day, so you don&apos;t have to.</li>
+              <li>
+                The careers pages of IT companies hiring in Slovenia, local or not, checked every day so you don&apos;t
+                have to.
+              </li>
               <li>All their open jobs in one list.</li>
               <li>
                 Used alongside MojeDelo, LinkedIn and Facebook groups. It replaces going through careers pages one by
@@ -50,6 +53,10 @@ export default function AboutPage() {
             <li>
               The first time it sees a job, it opens the ad once to sort it by category, seniority, work mode and
               location, and writes a one-line summary in English.
+            </li>
+            <li>
+              Only jobs based in Slovenia are listed. A job at a company&apos;s office abroad, or remote with no
+              mention of Slovenia, is left out.
             </li>
             <li>Titles are shown exactly as published. Every job links to the company&apos;s own ad.</li>
             <li>A job that disappears from its careers page is removed after two daily checks.</li>
