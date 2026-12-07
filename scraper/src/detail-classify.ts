@@ -14,7 +14,7 @@ import { CATEGORIES, CATEGORY_IDS, GROUPS, SENIORITIES, WORK_MODES } from "./tax
  * Bump when the classifier's prompt, schema or model changes in a way that
  * should re-label existing jobs; `pnpm reclassify` then re-does older rows.
  */
-export const CLASSIFIER_VERSION = 1;
+export const CLASSIFIER_VERSION = 2;
 
 const MAX_AD_CHARS = 40_000;
 
@@ -65,6 +65,7 @@ ${taxonomyTable}
 Category rules:
 - A team or domain named in the title or ad ("Data team", "Platform team", "Security") decides the category.
 - Technology hints: React / Angular / Vue → frontend. iOS / Android / Flutter / React Native → mobile. Java / .NET / C# / PHP / Python / Go / Node without frontend work → backend. Drupal / WordPress → backend.
+- Hardware, electronics, PCB, schematic or HW layout design and development → embedded, never ux_ui. ux_ui is only for designing the user interface and user experience of software products.
 - fullstack only when the ad says full-stack or asks for both frontend and backend work.
 - general only for software engineering jobs whose ad doesn't point to any part of the stack. With the full ad this should be rare.
 - Engineering Manager, CTO, VP / Head of Engineering → an Engineering category matching their area (general if none), with seniority manager.

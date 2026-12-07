@@ -86,6 +86,7 @@ Every job gets one group, one category, a seniority, a work mode and a location.
 - Full-stack: only when the ad says full-stack or asks for both frontend and backend work.
 - A team or domain named in the title or ad ("Data team", "Platform") decides the category.
 - Technology hints: React / Angular / Vue → Frontend · iOS / Android / Flutter / React Native → Mobile · Java / .NET / PHP / Python / Go / Node without frontend work → Backend · Drupal / WordPress → Backend.
+- Hardware, electronics, PCB, schematic or HW layout design and development → Embedded / Hardware, never UX/UI. UX/UI is only for designing the user interface and user experience of software products.
 - Engineering Manager, CTO and Head of Engineering go under Engineering with seniority Manager.
 
 **Seniority:** Student / Intern · Junior · Mid · Senior · Lead / Principal · Manager · Unspecified. Student covers študentsko delo ads. Years of experience in the ad may decide it (0–2 junior, 2–5 mid, 5+ senior) only when the ad gives no explicit level.
