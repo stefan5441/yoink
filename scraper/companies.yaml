@@ -145,3 +145,55 @@
   name: United Cloud
   careersUrl: https://united.cloud/jobs
   enabled: true
+
+- slug: agilcon
+  name: Agilcon
+  careersUrl: https://agilcon.com/career/open-positions/
+  enabled: true
+
+# Their site blocks bots
+- slug: blueocean-gaming
+  name: BlueOcean Gaming
+  careersUrl: https://blueoceangaming.com/jobs/
+  enabled: false
+
+- slug: gatehub
+  name: GateHub
+  careersUrl: https://gatehub.net/careers
+  enabled: true
+
+- slug: influee
+  name: Influee
+  careersUrl: https://influee.co/careers
+  enabled: true
+
+- slug: opendaq
+  name: openDAQ
+  careersUrl: https://opendaq.com/careers/
+  enabled: true
+
+- slug: dewesoft
+  name: Dewesoft
+  careersUrl: https://dewesoft.com/careers/opportunities
+  enabled: true
+
+- slug: xlab
+  name: XLAB
+  careersUrl: https://xlab.si/careers/
+  enabled: true
+
+- slug: nil
+  name: NIL
+  careersUrl: https://nil.com/en/about/careers/
+  enabled: true
+
+# Their site is huge and scraping would require a lot of effort
+- slug: t-2
+  name: T-2
+  careersUrl: https://www.t-2.net/seznam-prostih-delovnih-mest
+  enabled: false
+
+- slug: interblock
+  name: Interblock
+  careersUrl: https://interblockgaming.com/about-us/careers
+  enabled: true
