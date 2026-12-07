@@ -182,10 +182,11 @@
   careersUrl: https://xlab.si/careers/
   enabled: true
 
+# Their careers page links jobs to hibob ads that no longer exist (hibob returns 404)
 - slug: nil
   name: NIL
   careersUrl: https://nil.com/en/about/careers/
-  enabled: true
+  enabled: false
 
 # Their site is huge and scraping would require a lot of effort
 - slug: t-2
