@@ -9,8 +9,10 @@ import type { RunStatus } from "./list-run.js";
 export const FAILED_DAYS_IN_A_ROW = 3;
 /** More than this share of companies failing in one run raises an alert. */
 export const MAX_FAILED_COMPANY_SHARE = 0.1;
-/** More than this share of detail fetches failing in one run raises an alert. */
+/** More than this share of detail fetches failing in one run raises an alert... */
 export const MAX_FAILED_DETAIL_SHARE = 0.2;
+/** ...but only when at least this many failed, so 1 of 4 doesn't. */
+export const MIN_FAILED_DETAILS = 3;
 
 /** One company's result in this run. */
 export type CompanyReport = {
@@ -60,8 +62,8 @@ export function runAlerts(companies: readonly CompanyReport[], history: readonly
   const done = companies.reduce((n, c) => n + c.details.done, 0);
   const detailsFailed = companies.reduce((n, c) => n + c.details.failed, 0);
   const fetches = done + detailsFailed;
-  if (fetches && detailsFailed / fetches > MAX_FAILED_DETAIL_SHARE) {
-    alerts.push(`${detailsFailed} of ${fetches} detail fetches failed (${pct(detailsFailed / fetches)}, limit ${pct(MAX_FAILED_DETAIL_SHARE)})`);
+  if (detailsFailed >= MIN_FAILED_DETAILS && detailsFailed / fetches > MAX_FAILED_DETAIL_SHARE) {
+    alerts.push(`${detailsFailed} of ${fetches} detail fetches failed (${pct(detailsFailed / fetches)}, limit ${pct(MAX_FAILED_DETAIL_SHARE)} and at least ${MIN_FAILED_DETAILS})`);
   }
   return alerts;
 }

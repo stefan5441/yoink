@@ -54,9 +54,18 @@ describe("runAlerts", () => {
     expect(runAlerts(companies, [])).toEqual(["1 of 9 companies failed (11%, limit 10%)"]);
   });
 
-  it("fires when more than 20% of detail fetches failed", () => {
-    const companies = [report("a", { details: { done: 3, failed: 1 } }), report("b", { details: { done: 0, failed: 1 } })];
-    expect(runAlerts(companies, [])).toEqual(["2 of 5 detail fetches failed (40%, limit 20%)"]);
+  it("fires when at least 3 detail fetches failed and they're more than 20%", () => {
+    const companies = [report("a", { details: { done: 3, failed: 2 } }), report("b", { details: { done: 0, failed: 1 } })];
+    expect(runAlerts(companies, [])).toEqual(["3 of 6 detail fetches failed (50%, limit 20% and at least 3)"]);
+  });
+
+  it("is quiet when fewer than 3 detail fetches failed, whatever the share", () => {
+    expect(runAlerts([report("a", { details: { done: 3, failed: 1 } })], [])).toEqual([]); // 25%
+    expect(runAlerts([report("a", { details: { done: 0, failed: 2 } })], [])).toEqual([]); // 100%
+  });
+
+  it("is quiet when 3 or more failed but not more than 20%", () => {
+    expect(runAlerts([report("a", { details: { done: 12, failed: 3 } })], [])).toEqual([]); // exactly 20%
   });
 
   it("fires for a company failing 3 days in a row", () => {
