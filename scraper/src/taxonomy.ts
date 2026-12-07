@@ -55,13 +55,13 @@ export function groupForCategory(category: Category): Group {
 }
 
 /**
- * Location rule: shown only if Slovenia is one of the locations.
- * "EU" (e.g. "Remote (EU)" at a Slovenian company) counts for now.
+ * Location rule: shown only if Slovenia is one of the locations. "EU" alone
+ * (e.g. "Remote (EU)") doesn't count; the ad must also name Slovenia.
  */
 export function isInSlovenia(countries: readonly string[]): boolean {
   return countries.some((c) => {
     const code = c.trim().toUpperCase();
-    return code === "SI" || code === "EU";
+    return code === "SI";
   });
 }
 

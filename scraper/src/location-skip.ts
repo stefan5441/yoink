@@ -2,7 +2,9 @@
 // Slovenia is skipped (no detail fetch). "Clearly" means the text names a
 // foreign country or a well-known foreign city, and nothing in it points to
 // Slovenia, the EU or several locations. Anything unclear is kept: a wasted
-// detail fetch is cheaper than a missed job.
+// detail fetch is cheaper than a missed job. EU-wide listings are kept too:
+// they are shown only if the ad itself names Slovenia, which only the detail
+// stage can tell.
 
 const SLOVENIAN_PLACES = [
   "slovenia", "slovenija", "slovenien", "slowenien", "ljubljana", "ljubljani", "maribor", "mariboru",
