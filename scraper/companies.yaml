@@ -10,6 +10,7 @@
   careersUrl: https://example.com/careers
   enabled: false
 
+# Issue with scraping, I think they disallow it
 - slug: devrev
   name: DevRev
   careersUrl: https://devrev.ai/job-openings
@@ -108,4 +109,39 @@
 - slug: positiva
   name: Positiva
   careersUrl: https://www.positiva.si/join-us/
+  enabled: true
+
+- slug: cosylab
+  name: Cosylab
+  careersUrl: https://cosylab.com/careers/
+  enabled: true
+
+- slug: grabit
+  name: GrabIT
+  careersUrl: https://www.grabit.io/careers
+  enabled: true
+
+- slug: plume
+  name: Plume
+  careersUrl: https://www.plume.com/career-opportunities
+  enabled: true
+
+- slug: prisma-lighting
+  name: Prisma
+  careersUrl: https://www.prisma-lighting.com/jobs
+  enabled: true
+
+- slug: mobik
+  name: mobik
+  careersUrl: https://mobik.com/careers/
+  enabled: true
+
+- slug: calda
+  name: Calda
+  careersUrl: https://www.thecalda.com/career
+  enabled: true
+
+- slug: united-cloud
+  name: United Cloud
+  careersUrl: https://united.cloud/jobs
   enabled: true
