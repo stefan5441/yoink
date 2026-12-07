@@ -322,11 +322,29 @@ export async function settle(page: Page) {
   await page.waitForTimeout(400);
 }
 
+/** How long after a cookie click a reload of the page (e.g. OneTrust's) is waited for. */
+const COOKIE_RELOAD_WINDOW_MS = 2_000;
+
 export async function handleCookies(page: Page) {
+  // Some consent managers reload the page on accept. settle() alone would then
+  // return at once (the old document already reached its load states) and the
+  // new one would be read while still empty.
+  const reloaded = page
+    .waitForEvent("framenavigated", { predicate: (f) => f === page.mainFrame(), timeout: COOKIE_RELOAD_WINDOW_MS })
+    .then(
+      () => true,
+      () => false,
+    );
   const accepted = await inFrames<string | null>(page, ACCEPT_COOKIES, (r) => r !== null);
   if (accepted) {
     log(`  cookie banner: clicked "${accepted.result}"`);
     await settle(page);
+    if (await reloaded) {
+      log(`  page reloaded after accepting cookies, waiting for it`);
+      await page.waitForLoadState("load").catch(() => {});
+      await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
+      await settle(page);
+    }
   }
   const removed = await page.evaluate<number>(REMOVE_OVERLAYS).catch(() => 0);
   if (removed) log(`  removed ${removed} cookie/consent element(s)`);
