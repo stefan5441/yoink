@@ -54,7 +54,7 @@ const taxonomyTable = GROUPS.map((g) => {
   return `- ${GROUP_LABELS[g]}: ${cats.join(", ")}`;
 }).join("\n");
 
-const INSTRUCTIONS = `You classify one job ad from a Slovenian company's careers site. The ad may be in Slovenian or English. AD TEXT is the visible text of the job's own page, a section of the careers page, or a PDF; it can include unrelated page text such as other openings, benefits or the company's addresses.
+const INSTRUCTIONS = `You classify one job ad from the careers site of a company that hires in Slovenia (it may be based anywhere). The ad may be in Slovenian or English. AD TEXT is the visible text of the job's own page, a section of the careers page, or a PDF; it can include unrelated page text such as other openings, benefits or the company's addresses.
 
 Never guess: when the ad doesn't make something clear, use general (category), unspecified (seniority, work mode) or null (location).
 
@@ -77,7 +77,7 @@ seniority: student | junior | mid | senior | lead | manager | unspecified.
 
 workMode: onsite | hybrid | remote | unspecified. Only from what the ad says about where the work happens (e.g. "hybrid", "2 days in the office", "fully remote", "delo od doma", "on-site in Ljubljana"). A city alone doesn't mean onsite. Otherwise unspecified.
 
-location: where this job is based according to the ad. Only the job's own location; never the company's office list, headquarters address, footer or a list of all offices. A job in several cities lists each one: "Ljubljana, Maribor" → cities ["Ljubljana", "Maribor"]. "Remote, Slovenia" → cities [], countries ["SI"]. "Remote within the EU" or "anywhere in Europe" → ["EU"]. A job open in several places lists all their countries. null if the ad doesn't say where the job is.
+location: where this job is based according to the ad. Only the job's own location; never the company's office list, headquarters address, footer or a list of all offices. A job in several cities lists each one: "Ljubljana, Maribor" → cities ["Ljubljana", "Maribor"]. "Remote, Slovenia" → cities [], countries ["SI"]. "Remote within the EU" or "anywhere in Europe" → ["EU"]. A job open in several places lists all their countries; when an EU-wide job also names Slovenia or a Slovenian city, include "SI" too: "Remote in the EU or from our Ljubljana office" → cities ["Ljubljana"], countries ["SI", "EU"]. null if the ad doesn't say where the job is.
 
 listedLocationParsed: the LISTED LOCATION text (from the careers list page) as cities and countries, the same way. null if it is empty.
 

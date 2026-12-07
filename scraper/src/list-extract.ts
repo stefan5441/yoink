@@ -29,7 +29,7 @@ const FoundJobsSchema = z.object({
 
 const INSTRUCTIONS = `You read the text and links of one company's careers page and list the job openings on it.
 
-The company is Slovenian; the page may be in Slovenian or English. TEXT is the page's visible main content. It may contain markers for later pages of the list ("--- page 2: <url> ---") and for embedded job boards ("--- embedded frame: <url> ---"); both belong to the same careers page. LINKS lists the page's links as "link text | url".
+The company hires in Slovenia but may be based anywhere; the page may be in Slovenian or English. TEXT is the page's visible main content. It may contain markers for later pages of the list ("--- page 2: <url> ---") and for embedded job boards ("--- embedded frame: <url> ---"); both belong to the same careers page. LINKS lists the page's links as "link text | url".
 
 List every real job opening the page shows, including non-IT jobs and jobs outside Slovenia. List each opening once, even if it appears twice on the page (e.g. in a featured block and in the full list). The same title with a different location or a different link is a separate opening.
 
