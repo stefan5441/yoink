@@ -1,9 +1,11 @@
 // Detail stage with the database (design.md steps 8-12): fetch and classify
 // each pending job's ad once, write the result back, and after 3 failures
-// classify the job from its title and listedLocation alone.
+// classify the job from its title and listedLocation alone. Database writes
+// are retried on transient errors; one job's failure never stops the stage.
 
 import { log, type Company } from "./config.js";
 import type { PrismaClient } from "./db.js";
+import { runIsolated, withRetry } from "./db-retry.js";
 import { CLASSIFIER_VERSION, classifyJob } from "./detail-classify.js";
 import type { AdFetcher } from "./detail-fetch.js";
 import { adSource, finalizeDetail, type DetailResult } from "./detail-resolve.js";
@@ -24,10 +26,12 @@ export const isAnchorJob = (job: DetailJob, company: Company) => adSource(job.ur
 
 /** The company's other open job URLs, needed to find an anchor job's section. */
 async function otherOpenUrls(db: PrismaClient, job: DetailJob): Promise<string[]> {
-  const rows = await db.job.findMany({
-    where: { companyId: job.companyId, status: { not: "CLOSED" }, id: { not: job.id } },
-    select: { url: true },
-  });
+  const rows = await withRetry(() =>
+    db.job.findMany({
+      where: { companyId: job.companyId, status: { not: "CLOSED" }, id: { not: job.id } },
+      select: { url: true },
+    }),
+  );
   return rows.map((r) => r.url);
 }
 
@@ -56,13 +60,46 @@ export async function classifyFromTitle(job: DetailJob): Promise<DetailResult> {
 async function classifyFailed(db: PrismaClient, job: DetailJob): Promise<boolean> {
   try {
     const result = await classifyFromTitle(job);
-    await db.job.update({ where: { id: job.id }, data: { ...result, classifierVersion: CLASSIFIER_VERSION } });
+    await withRetry(() => db.job.update({ where: { id: job.id }, data: { ...result, classifierVersion: CLASSIFIER_VERSION } }));
     log(`    classified from the title: ${result.category}, ${result.seniority}`);
     return true;
   } catch (err) {
     log(`    title-only classification failed: ${(err as Error).message}`);
     return false;
   }
+}
+
+type PendingJob = DetailJob & { detailAttempts: number };
+
+/**
+ * Fetches and classifies one PENDING job and saves the result. A fetch or LLM
+ * error counts as a detail attempt (design.md, step 12); a database error
+ * while saving doesn't: the job stays PENDING for the next run. Throws only
+ * when the outcome couldn't be saved; returns whether the ad was classified.
+ */
+async function processPending(db: PrismaClient, fetcher: AdFetcher, job: PendingJob, ctx: CompanyContext): Promise<boolean> {
+  let result: DetailResult;
+  try {
+    result = await classifyFromAd(db, fetcher, job, ctx);
+  } catch (err) {
+    const next = detailFailure(job.detailAttempts);
+    log(`    FAILED (attempt ${next.detailAttempts}/${MAX_DETAIL_ATTEMPTS}): ${(err as Error).message}`);
+    await withRetry(() => db.job.update({ where: { id: job.id }, data: next }));
+    if (next.detailStatus === "FAILED") await classifyFailed(db, job);
+    return false;
+  }
+  try {
+    await withRetry(() =>
+      db.job.update({
+        where: { id: job.id },
+        data: { ...result, detailStatus: "DONE", detailFetchedAt: new Date(), classifierVersion: CLASSIFIER_VERSION },
+      }),
+    );
+  } catch (err) {
+    throw new Error(`classified, but saving failed (left pending, no attempt counted): ${(err as Error).message}`);
+  }
+  log(`    ${result.category}, ${result.seniority}, ${result.workMode}, ${result.countries.join("/")}`);
+  return true;
 }
 
 /**
@@ -78,17 +115,26 @@ export async function runDetailStage(
   const counts = new Map<number, DetailCounts>();
   for (const id of contexts.keys()) counts.set(id, { done: 0, failed: 0 });
   const select = { id: true, companyId: true, title: true, url: true, listedLocation: true, detailAttempts: true, detailStatus: true } as const;
-  const jobs = await db.job.findMany({
-    where: {
-      companyId: { in: [...contexts.keys()] },
-      OR: [
-        { detailStatus: "PENDING", detailAttempts: { lt: MAX_DETAIL_ATTEMPTS } },
-        { detailStatus: "FAILED", classifierVersion: 0 },
-      ],
-    },
-    select,
-    orderBy: { id: "asc" },
-  });
+  const loaded = await runIsolated("loading the detail stage's jobs", () =>
+    withRetry(() =>
+      db.job.findMany({
+        where: {
+          companyId: { in: [...contexts.keys()] },
+          OR: [
+            { detailStatus: "PENDING", detailAttempts: { lt: MAX_DETAIL_ATTEMPTS } },
+            { detailStatus: "FAILED", classifierVersion: 0 },
+          ],
+        },
+        select,
+        orderBy: { id: "asc" },
+      }),
+    ),
+  );
+  if (!loaded.ok) {
+    log("detail stage skipped: pending jobs are left for the next run");
+    return counts;
+  }
+  const jobs = loaded.value;
   if (jobs.length) log(`detail stage: ${jobs.length} job(s)`);
 
   for (const job of jobs) {
@@ -104,21 +150,9 @@ export async function runDetailStage(
       log("    list page isn't open (list run failed?); left for the next run");
       continue;
     }
-    try {
-      const result = await classifyFromAd(db, fetcher, job, ctx);
-      await db.job.update({
-        where: { id: job.id },
-        data: { ...result, detailStatus: "DONE", detailFetchedAt: new Date(), classifierVersion: CLASSIFIER_VERSION },
-      });
-      log(`    ${result.category}, ${result.seniority}, ${result.workMode}, ${result.countries.join("/")}`);
-      c.done++;
-    } catch (err) {
-      c.failed++;
-      const next = detailFailure(job.detailAttempts);
-      log(`    FAILED (attempt ${next.detailAttempts}/${MAX_DETAIL_ATTEMPTS}): ${(err as Error).message}`);
-      await db.job.update({ where: { id: job.id }, data: next });
-      if (next.detailStatus === "FAILED") await classifyFailed(db, job);
-    }
+    const outcome = await runIsolated(`job ${job.id}`, () => processPending(db, fetcher, job, ctx));
+    if (outcome.ok && outcome.value) c.done++;
+    else c.failed++;
   }
   return counts;
 }

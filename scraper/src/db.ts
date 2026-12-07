@@ -10,5 +10,6 @@ export function createDb(): PrismaClient {
   if (!connectionString) throw new Error("DATABASE_URL is not set (see .env.example)");
   // pg treats sslmode=require as verify-full today and warns that this will change; say verify-full explicitly.
   const url = connectionString.replace(/([?&]sslmode=)(prefer|require|verify-ca)\b/, "$1verify-full");
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
+  // node-postgres ignores connect_timeout in the URL; without this it waits for the OS TCP timeout.
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString: url, connectionTimeoutMillis: 15_000 }) });
 }

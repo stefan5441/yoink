@@ -291,6 +291,7 @@ The main risk is silent breakage. Every run records a `ScrapeRun` per company, a
 
 - **Run summary:** companies checked, unchanged, updated, failed and empty; new and closed jobs; details done and failed.
 - **Alert:** the workflow fails (and GitHub emails you) if any company has failed 3 days in a row, more than 10% of companies failed in one run, or more than 20% of detail fetches failed.
+- **Database errors:** transient ones (timeouts, dropped connections, Neon waking up) are retried 3 times with backoff (1, 2, 4 s). A company or job that still fails is logged and recorded as failed if the database is reachable, and the run goes on. A failed write after a successful classification doesn't count as a detail attempt; the job stays pending. `DATABASE_URL` is Neon's pooled connection string; the connect timeout (15 s) is set in code, since node-postgres ignores `connect_timeout` in the URL.
 - **Health on `/companies`:** "last checked OK" per company; a stale one is greyed out.
 - **Minutes budget:** check Actions usage monthly; runs should stay well under 2,000 minutes.
 - **Spot-check:** weekly, compare 5 random companies with their live careers pages, and open 5 random jobs to check their category and seniority.
