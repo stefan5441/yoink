@@ -198,3 +198,73 @@
   name: Interblock
   careersUrl: https://interblockgaming.com/about-us/careers
   enabled: true
+
+- slug: iskraemeco
+  name: Iskraemeco
+  careersUrl: https://iskraemeco.com/careers/careers-open-positions/
+  enabled: true
+
+- slug: sap-slovenija
+  name: SAP Slovenija
+  careersUrl: https://careers.sap.com/go/SAP-Jobs-in-Slovenia/944501/
+  enabled: true
+
+- slug: ngen
+  name: NGEN
+  careersUrl: https://ngen-group.eu/careers?country=slovenia
+  enabled: true
+
+- slug: sunrise-robotics
+  name: Sunrise Robotics
+  careersUrl: https://sunriserobotics.co/careers
+  enabled: true
+
+- slug: agitavit
+  name: Agitavit Solutions
+  careersUrl: https://www.agitavit.com/jobs/#/
+  enabled: true
+
+- slug: tridens
+  name: Tridens
+  careersUrl: https://tridenstechnology.com/careers/
+  enabled: true
+
+- slug: biokoda
+  name: Biokoda
+  careersUrl: https://biocoded.com/join-us
+  enabled: true
+
+- slug: src
+  name: SRC
+  careersUrl: https://www.src.si/kariera/
+  enabled: true
+
+- slug: umanitek
+  name: umanitek
+  careersUrl: https://umanitek.ai/careers
+  enabled: true
+
+- slug: webtasy
+  name: Webtasy
+  careersUrl: https://www.domenca.com/kariera/
+  enabled: true
+
+- slug: advant
+  name: Advant
+  careersUrl: https://www.advant.si/en/careers
+  enabled: true
+
+- slug: flaviar
+  name: Flaviar
+  careersUrl: https://eu.flaviar.com/pages/careers
+  enabled: true
+
+- slug: beyond-semi
+  name: Beyond Semi
+  careersUrl: https://www.beyondsemi.com/8/careers/
+  enabled: true
+
+- slug: cybergrid
+  name: CyberGrid
+  careersUrl: https://www.cyber-grid.com/careers
+  enabled: true
