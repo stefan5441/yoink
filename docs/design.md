@@ -66,7 +66,7 @@ No server is needed. Each part runs on a free tier, and the only ongoing cost is
 
 **First run (backfill):** every open job needs a detail fetch, roughly 1,000–2,000 pages. Run it locally once (`pnpm scrape --all`) rather than in Actions, so it doesn't eat the minutes budget. Expect about €1–3 of LLM cost.
 
-Secrets (`DATABASE_URL`, the LLM API key, `REVALIDATE_TOKEN`) live in `.env` locally, GitHub Actions secrets and Netlify environment variables, never in the repo. On Netlify, Next.js runs through its adapter, so confirm early in Phase 2 that on-demand revalidation from the webhook works there.
+Secrets (`DATABASE_URL`, the LLM API key, `REVALIDATE_TOKEN`, `DISCORD_WEBHOOK_URL`) live in `.env` locally, GitHub Actions secrets and Netlify environment variables, never in the repo. On Netlify, Next.js runs through its adapter, so confirm early in Phase 2 that on-demand revalidation from the webhook works there.
 
 ## Job taxonomy and location rule
 
@@ -274,7 +274,7 @@ A small Next.js (App Router) site styled with shadcn/ui and Tailwind: neutral, c
 
 **Job row:** the title as published, company, category badge, cities and work mode, our one-line summary, "first seen 3 days ago", and an "old posting" badge when stale. Clicking opens the company's own ad. No job detail page on our side.
 
-**Contact form:** one Netlify form, `contact`, and no email address anywhere on the site. A "What's this about?" select decides which fields show (remove my company, suggest a company, report a problem, feedback, something else); fields that mean the same thing share a name across topics (`web/src/lib/contact.ts`). Netlify detects forms at deploy time from static HTML, so a hidden copy with every field lives in `web/public/__forms.html`, and the page POSTs to that file (a test keeps the two in sync). Spam is caught by a honeypot field and Netlify's own filter. Netlify emails each submission to the owner. A removal request asks for a work email on the company's domain, which is emailed to confirm the request before the company is disabled.
+**Contact form:** one Netlify form, `contact`, and no email address anywhere on the site. A "What's this about?" select decides which fields show (remove my company, suggest a company, report a problem, feedback, something else); fields that mean the same thing share a name across topics (`web/src/lib/contact.ts`). Netlify detects forms at deploy time from static HTML, so a hidden copy with every field lives in `web/public/__forms.html`, and the page POSTs to that file (a test keeps the two in sync). Spam is caught by a honeypot field and Netlify's own filter. Netlify emails each submission to the owner, and the event-triggered function `web/netlify/functions/submission-created.mts` posts each verified (non-spam) submission to a Discord channel via `DISCORD_WEBHOOK_URL`: one embed with the subject, topic and every filled field, cut to Discord's limits, with mentions disabled (formatting in `web/src/lib/discord.ts`, unit-tested). Netlify's IP, user agent and referrer are not forwarded. A missing env var or a Discord error is only logged; the submission is already saved. A removal request asks for a work email on the company's domain, which is emailed to confirm the request before the company is disabled.
 
 **Language:** nothing is translated. Titles, cities and links stay as published. UI, filter labels and our summary are in English.
 
@@ -284,7 +284,7 @@ Not legal advice: get a lawyer's view if the project grows or ever makes money.
 
 - **Sources:** companies' own careers pages and the job pages they link to. Never job boards or other aggregators.
 - **Content:** title, location, work mode, our own summary and a link. No copied descriptions, no logos. Ad text is used only to classify and is not stored.
-- **Personal data:** none taken from ads. Cookie-less analytics (Plausible or Umami), no accounts, no cookie banner. Contact form submissions are kept only in Netlify Forms and the notification emails, never in our database.
+- **Personal data:** none taken from ads. Cookie-less analytics (Plausible or Umami), no accounts, no cookie banner. Contact form submissions are kept only in Netlify Forms, the notification emails and the Discord channel, never in our database.
 - **Bot behaviour:** robots.txt respected, one list load per company per day, one fetch per job ever, one request at a time per host, an honest User-Agent pointing to `/bot`.
 - **Opt-out:** a removal request through the contact form on `/contact` (linked from `/about`), confirmed by email to an address on the company's domain. Removal = `enabled: false` and hiding that company's jobs, within 48 hours of confirmation.
 - **Accuracy note:** listings are copied automatically and can be out of date; the company's ad is authoritative.

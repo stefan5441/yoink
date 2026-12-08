@@ -3,13 +3,20 @@
 # root, and paths here are relative to it.
 #
 # Env vars (Netlify UI): DATABASE_URL (Builds + Functions: prisma generate and
-# prerendering need it at build time), REVALIDATE_TOKEN (Functions).
+# prerendering need it at build time), REVALIDATE_TOKEN (Functions),
+# DISCORD_WEBHOOK_URL (Functions: netlify/functions/submission-created.mts posts each
+# contact form submission to Discord; optional).
 
 [build]
   # Generate the Prisma client explicitly: web/src/generated/ is gitignored and
   # postinstall may not run when node_modules comes from Netlify's cache.
   command = "pnpm --filter @yoink/web exec prisma generate && pnpm --filter @yoink/web build"
   publish = "web/.next"
+
+# Our own functions, next to the ones the Next.js adapter generates. submission-created
+# runs on every verified Netlify Forms submission.
+[functions]
+  directory = "web/netlify/functions"
 
 [build.environment]
   NODE_VERSION = "22"
