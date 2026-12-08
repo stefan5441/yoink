@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Suspense } from "react";
+import { GitHubLink } from "@/components/github";
 import { LastRun } from "@/components/last-run";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteNav, Wordmark } from "@/components/site-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
@@ -26,18 +28,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="mx-auto flex h-full w-full max-w-[1120px] items-center gap-3 px-4 sm:gap-12">
               <Wordmark />
               <SiteNav />
-              <div className="ml-auto flex items-center gap-3">
-                <p className="hidden text-xs text-muted-foreground sm:block">
+              <div className="ml-auto flex items-center gap-1">
+                <p className="mr-2 hidden text-xs text-muted-foreground sm:block">
                   <Suspense fallback={<span>Updated daily</span>}>
                     <LastRun />
                   </Suspense>
                 </p>
+                <GitHubLink />
                 <ThemeToggle />
               </div>
             </div>
           </header>
-          <main className="flex-1 min-h-0 overflow-y-auto">
-            <div className="mx-auto px-4 py-6 w-full max-w-[1120px]">{children}</div>
+          <main className="flex flex-1 min-h-0 flex-col overflow-y-auto">
+            <div className="mx-auto flex-1 px-4 py-6 w-full max-w-[1120px]">{children}</div>
+            <SiteFooter />
           </main>
         </ThemeProvider>
       </body>
