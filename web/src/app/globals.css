@@ -171,6 +171,12 @@ html.depth.dark {
   --control-shadow: 0 1px 2px oklch(0 0 0 / 0.3);
 }
 
+/* Inputs with a <datalist> (the contact form's company field): no Chromium dropdown arrow, suggestions still show
+   while typing. Its UA rule is !important. */
+input[list]::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

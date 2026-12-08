@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>yoink forms</title>
+  </head>
+  <body>
+    <!--
+      Netlify Forms detects forms at deploy time from static HTML, and the Next.js pages render the contact form
+      on the client. This hidden copy declares the "contact" form with every field any topic can send
+      (web/src/lib/contact.ts), and the page POSTs to this file. Keep the two in sync; contact.test.ts checks it.
+    -->
+    <form name="contact" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="contact" />
+      <input type="hidden" name="subject" data-remove-prefix value="yoink · Contact" />
+      <p><label>Leave this empty: <input name="bot-field" /></label></p>
+      <select name="topic">
+        <option value="remove">Remove my company</option>
+        <option value="suggest">Suggest a company</option>
+        <option value="problem">Report a problem</option>
+        <option value="feedback">Feedback or feature idea</option>
+        <option value="other">Something else</option>
+      </select>
+      <input type="text" name="company" />
+      <input type="text" name="name" />
+      <input type="text" name="role" />
+      <input type="email" name="work_email" />
+      <input type="url" name="linkedin" />
+      <input type="url" name="careers_url" />
+      <select name="problem_type">
+        <option value="outdated">Outdated listings</option>
+        <option value="closed">Company closed</option>
+        <option value="wrong_details">Wrong job details</option>
+        <option value="other">Other</option>
+      </select>
+      <input type="url" name="link" />
+      <textarea name="message"></textarea>
+      <input type="email" name="email" />
+    </form>
+  </body>
+</html>
