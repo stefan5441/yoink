@@ -268,3 +268,38 @@
   name: CyberGrid
   careersUrl: https://www.cyber-grid.com/careers
   enabled: true
+
+- slug: it-class
+  name: IT Class
+  careersUrl: https://it-class.eu/current-opportunities/
+  enabled: true
+
+- slug: better
+  name: Better
+  careersUrl: https://www.better.care/careers/
+  enabled: true
+
+- slug: planet
+  name: Planet
+  careersUrl: https://job-boards.greenhouse.io/planetlabs
+  enabled: true
+
+- slug: visionect
+  name: Visionect
+  careersUrl: https://www.visionect.com/careers/
+  enabled: true
+
+- slug: chipolo
+  name: Chipolo
+  careersUrl: https://chipolo.net/sl/pages/careers
+  enabled: true
+
+- slug: halcom
+  name: Halcom
+  careersUrl: https://www.halcom.com/sl_en/about-us/career/open-vacancies/
+  enabled: true
+
+- slug: 3fs
+  name: 3fs
+  careersUrl: https://3fs.bamboohr.com/careers
+  enabled: true
