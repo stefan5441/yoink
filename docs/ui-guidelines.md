@@ -67,7 +67,7 @@ Layered surfaces instead of one flat background. All of it lives in one `html.de
 
 ### Header
 
-- Left: `yoink` wordmark (links home), then nav: Jobs · Companies · About. The current page gets a 2px bar on the header's bottom border (foreground color); on the home page the wordmark is current and its bar uses the wordmark gradient.
+- Left: `yoink` wordmark (links home), then nav: Jobs · Companies · About · Contact. Below 640px the nav text is 13px and the gaps 12px, so it fits at 360px without horizontal scrolling. The current page gets a 2px bar on the header's bottom border (foreground color); on the home page the wordmark is current and its bar uses the wordmark gradient.
 - The wordmark is the one exception to the type rules: 20px, bold (700), wide letter-spacing, gradient text (see Color).
 - Right: a muted line "Updated daily · last run: today 05:12" (from the latest successful ScrapeRun), then the theme toggle. On phones the line moves to the top of the Jobs page.
 - 56px tall, `--card` background, a bottom border and `--control-shadow`. No background blur effects.
@@ -75,7 +75,7 @@ Layered surfaces instead of one flat background. All of it lives in one `html.de
 ### Page header
 
 - Every page except home opens with the same header (`PageHeader`): title (24px, weight 600, line-height 1.25, tight tracking), then one line of secondary text (14px). An optional action sits on the right (the company page's "View careers page ↗"). 24px from the header to the content.
-- Titles: "Jobs", "Companies", "About yoink", and the company name on a company page.
+- Titles: "Jobs", "Companies", "About yoink", "Contact", and the company name on a company page.
 
 ### Home page (`/`)
 
@@ -133,6 +133,15 @@ The way in: what yoink is, live numbers, a few of the newest jobs, and links to 
 
 - "← All companies", then the page header: company name, "N open jobs · last checked", and "View careers page ↗" on the right.
 - Then the same job grid as `/jobs`, without the company line on the cards.
+
+### Contact page (`/contact`)
+
+- The page header, then the form in a card (2/3 width from 1024px) next to a "What happens next" panel (1/3); one column below 1024px, form first.
+- A native "What's this about?" `<select>` on top decides which fields show. Values typed carry over when the topic changes.
+- Labels above fields, 14px weight 500; optional fields say "(optional)", no asterisks. Hints 13px muted under the field. The free-mail warning on the work email is 13px amber text with an icon, and doesn't block sending.
+- Inputs and selects: native elements, 6px radius, `--input` border, brand focus ring; 44px tall with 16px text on phones (no iOS zoom), 36px and 14px from 768px. Name and role sit side by side from 768px.
+- Validation is the browser's own (`required`, `type="email"`, `type="url"`); invalid fields get a destructive border after interaction. URL fields add `https://` when it's missing.
+- Sending: the button reads "Sending…" and is disabled. Success replaces the form with "Thanks, it's sent." and a line on what happens next, plus "Send another". Failure: one calm line ("Couldn't send it. Try again in a minute.") and the typed values stay.
 
 ## 5. States (every list needs all of these)
 

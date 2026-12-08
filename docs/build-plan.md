@@ -62,7 +62,7 @@ The first prototype classified jobs from list pages, which don't contain the inf
 - [x] Next.js App Router, shadcn/ui and Tailwind, reading the data already in Neon (`pnpm dev`, built and checked locally)
 - [x] `/`, `/companies`, `/companies/[slug]`, `/about`, `/api/revalidate`; `/bot` redirects to `/about#bot`
 - [x] Home page at `/`; the jobs list moves to `/jobs` (old `/?filters` links redirect there)
-- [ ] Real contact email in `web/src/lib/site.ts`
+- [x] Contact form at `/contact` (Netlify Forms), no email address on the site. Enable form detection and an email notification in Netlify after deploy
 - [x] Scraper calls the revalidate webhook after each run (`SITE_URL` + `REVALIDATE_TOKEN`; a failure only warns)
 - [ ] Deploy to Netlify at `yoink-jobs.netlify.app`. Test the revalidate webhook **early**.
 - [ ] `/feed.xml` (RSS)
@@ -74,4 +74,4 @@ The first prototype classified jobs from list pages, which don't contain the inf
 
 ## Phase 4 — Extras
 
-- RSS → email digest → Slovenian UI → "suggest a company" form.
+- RSS → email digest → Slovenian UI.

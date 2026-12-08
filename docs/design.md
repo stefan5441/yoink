@@ -263,7 +263,8 @@ A small Next.js (App Router) site styled with shadcn/ui and Tailwind: neutral, c
 | `/jobs`             | Open jobs in Slovenia, newest first, grouped into Today, This week and Older                        |
 | `/companies`        | Every tracked company with its open job count, last successful check and a link to its careers page |
 | `/companies/[slug]` | One company's open jobs, like a copy of its careers page, plus "View careers page"                  |
-| `/about`            | What the site is, how it works, how a company can ask to be removed, and the bot page               |
+| `/about`            | What the site is, how it works, how a company can ask to be removed (links to `/contact`), and the bot page |
+| `/contact`          | The contact form: remove my company, suggest a company, report a problem, feedback, something else  |
 | `/api/revalidate`   | POST with a secret token, called by the scraper after each run                                      |
 | `/feed.xml`         | RSS of new jobs                                                                                     |
 
@@ -273,6 +274,8 @@ A small Next.js (App Router) site styled with shadcn/ui and Tailwind: neutral, c
 
 **Job row:** the title as published, company, category badge, cities and work mode, our one-line summary, "first seen 3 days ago", and an "old posting" badge when stale. Clicking opens the company's own ad. No job detail page on our side.
 
+**Contact form:** one Netlify form, `contact`, and no email address anywhere on the site. A "What's this about?" select decides which fields show (remove my company, suggest a company, report a problem, feedback, something else); fields that mean the same thing share a name across topics (`web/src/lib/contact.ts`). Netlify detects forms at deploy time from static HTML, so a hidden copy with every field lives in `web/public/__forms.html`, and the page POSTs to that file (a test keeps the two in sync). Spam is caught by a honeypot field and Netlify's own filter. Netlify emails each submission to the owner. A removal request asks for a work email on the company's domain, which is emailed to confirm the request before the company is disabled.
+
 **Language:** nothing is translated. Titles, cities and links stay as published. UI, filter labels and our summary are in English.
 
 ## Compliance and good citizenship
@@ -281,9 +284,9 @@ Not legal advice: get a lawyer's view if the project grows or ever makes money.
 
 - **Sources:** companies' own careers pages and the job pages they link to. Never job boards or other aggregators.
 - **Content:** title, location, work mode, our own summary and a link. No copied descriptions, no logos. Ad text is used only to classify and is not stored.
-- **Personal data:** none taken from ads. Cookie-less analytics (Plausible or Umami), no accounts, no cookie banner.
+- **Personal data:** none taken from ads. Cookie-less analytics (Plausible or Umami), no accounts, no cookie banner. Contact form submissions are kept only in Netlify Forms and the notification emails, never in our database.
 - **Bot behaviour:** robots.txt respected, one list load per company per day, one fetch per job ever, one request at a time per host, an honest User-Agent pointing to `/bot`.
-- **Opt-out:** a contact email on `/about`. Removal = `enabled: false` and hiding that company's jobs, within 48 hours.
+- **Opt-out:** a removal request through the contact form on `/contact` (linked from `/about`), confirmed by email to an address on the company's domain. Removal = `enabled: false` and hiding that company's jobs, within 48 hours of confirmation.
 - **Accuracy note:** listings are copied automatically and can be out of date; the company's ad is authoritative.
 
 ## Monitoring and failure handling
