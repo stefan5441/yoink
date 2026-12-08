@@ -14,7 +14,7 @@ import { CATEGORIES, CATEGORY_IDS, GROUPS, SENIORITIES, WORK_MODES } from "./tax
  * Bump when the classifier's prompt, schema or model changes in a way that
  * should re-label existing jobs; `pnpm reclassify` then re-does older rows.
  */
-export const CLASSIFIER_VERSION = 2;
+export const CLASSIFIER_VERSION = 3;
 
 const MAX_AD_CHARS = 40_000;
 
@@ -28,7 +28,9 @@ const LocationSchema = z.object({
     .describe('Each city as written, one per entry: "Ljubljana, Maribor" → ["Ljubljana", "Maribor"]. Empty if none is given.'),
   countries: z
     .array(z.string())
-    .describe('ISO 3166-1 alpha-2 codes, e.g. ["SI"], ["SI","HR"]. "EU" for EU- or Europe-wide remote.'),
+    .describe(
+      'ISO 3166-1 alpha-2 codes, e.g. ["SI"], ["SI","HR"]. "EU" for EU- or Europe-wide remote. Regions: "APAC", "EMEA", "LATAM", "NORAM" (North America).',
+    ),
 });
 
 const ClassificationSchema = z.object({
@@ -80,6 +82,7 @@ seniority: student | junior | mid | senior | lead | manager | unspecified.
 workMode: onsite | hybrid | remote | unspecified. Only from what the ad says about where the work happens (e.g. "hybrid", "2 days in the office", "fully remote", "delo od doma", "on-site in Ljubljana"). A city alone doesn't mean onsite. Otherwise unspecified.
 
 location: where this job is based according to the ad. Only the job's own location; never the company's office list, headquarters address, footer or a list of all offices. A job in several cities lists each one: "Ljubljana, Maribor" → cities ["Ljubljana", "Maribor"]. "Remote, Slovenia" → cities [], countries ["SI"]. "Remote within the EU" or "anywhere in Europe" → ["EU"]. A job open in several places lists all their countries; when an EU-wide job also names Slovenia or a Slovenian city, include "SI" too: "Remote in the EU or from our Ljubljana office" → cities ["Ljubljana"], countries ["SI", "EU"]. null if the ad doesn't say where the job is.
+World regions are explicit locations, never Slovenia: APAC / Asia-Pacific → ["APAC"], EMEA → ["EMEA"], LATAM / Latin America → ["LATAM"], North America → ["NORAM"]. "APAC, Remote" → cities [], countries ["APAC"]. Never add "SI" for a region unless the ad itself names Slovenia or a Slovenian city: "EMEA, remote, incl. Slovenia" → ["SI", "EMEA"].
 
 listedLocationParsed: the LISTED LOCATION text (from the careers list page) as cities and countries, the same way. null if it is empty.
 

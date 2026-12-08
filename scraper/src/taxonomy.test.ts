@@ -59,6 +59,25 @@ describe("resolveLocation", () => {
     });
   });
 
+  it("keeps a region as an explicit location outside Slovenia", () => {
+    const loc = resolveLocation({ cities: [], countries: ["apac"], locationInferred: false });
+    expect(loc).toEqual({ cities: [], countries: ["APAC"], locationInferred: false });
+    expect(isInSlovenia(loc.countries)).toBe(false);
+  });
+
+  it("turns region names into codes and moves a region out of the cities", () => {
+    expect(resolveLocation({ cities: ["APAC", "Singapore"], countries: ["North America", "Latin America"], locationInferred: false })).toEqual({
+      cities: ["Singapore"],
+      countries: ["NORAM", "LATAM", "APAC"],
+      locationInferred: false,
+    });
+  });
+
+  it("counts EMEA as Slovenian only when SI is listed too", () => {
+    expect(isInSlovenia(resolveLocation({ cities: [], countries: ["EMEA"], locationInferred: false }).countries)).toBe(false);
+    expect(isInSlovenia(resolveLocation({ cities: [], countries: ["SI", "EMEA"], locationInferred: false }).countries)).toBe(true);
+  });
+
   it("drops the cities and countries when the model says the location is inferred", () => {
     expect(resolveLocation({ cities: ["Ljubljana"], countries: ["US"], locationInferred: true })).toEqual({
       cities: [],

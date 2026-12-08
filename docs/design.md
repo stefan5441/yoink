@@ -93,7 +93,7 @@ Every job gets one group, one category, a seniority, a work mode and a location.
 
 **Work mode:** On-site · Hybrid · Remote · Unspecified.
 
-**Location rule:** a job is shown only if Slovenia is one of its locations. "Remote, Slovenia" is shown. "Remote (EU)" is shown only if the ad also names Slovenia or a Slovenian city (countries `["SI","EU"]`); an EU-only job is not. Jobs located only abroad or only EU-wide are stored but never shown.
+**Location rule:** a job is shown only if Slovenia is one of its locations. "Remote, Slovenia" is shown. "Remote (EU)" is shown only if the ad also names Slovenia or a Slovenian city (countries `["SI","EU"]`); an EU-only job is not. Jobs located only abroad or only EU-wide are stored but never shown. World regions are explicit locations outside Slovenia, stored in `countries` as `APAC`, `EMEA`, `LATAM` or `NORAM` (North America): "APAC, Remote" is `["APAC"]`, never the inferred `["SI"]`. EMEA counts as including Slovenia only if the ad names Slovenia or a Slovenian city (`["SI","EMEA"]`).
 
 **Location priority** (pure function `resolveLocation`, unit-tested): the detail page's job location wins, then the list page's `listedLocation`, then the default `countries = ["SI"]`, `locationInferred = true`, no cities. Office lists, footers and a page-wide address never count as a job's location.
 
@@ -145,7 +145,7 @@ model Job {
   seniority        String?      // student | junior | mid | senior | lead | manager | unspecified
   workMode         String?      // onsite | hybrid | remote | unspecified
   cities           String[]     // as written, e.g. ["Ljubljana", "Maribor"]; empty when unknown
-  countries        String[]     // e.g. ["SI"], ["SI","HR"], ["EU"]
+  countries        String[]     // e.g. ["SI"], ["SI","HR"], ["EU"], ["APAC"]
   locationInferred Boolean      @default(false)
   inSlovenia       Boolean      @default(false) // result of the location rule; only true rows are shown
   summary          String?      // our own one-liner in English, never copied text

@@ -76,12 +76,55 @@ export function resolveLocation(input: {
   countries: readonly string[];
   locationInferred: boolean;
 }): { cities: string[]; countries: string[]; locationInferred: boolean } {
-  const countries = [...new Set(input.countries.map((c) => c.trim().toUpperCase()).filter(Boolean))];
+  const { cities, countries } = normalizePlaces(input.cities, input.countries);
   if (input.locationInferred || countries.length === 0) {
     return { cities: [], countries: ["SI"], locationInferred: true };
   }
-  const cities = [...new Set(input.cities.map((c) => c.replace(/\s+/g, " ").trim()).filter(Boolean))];
   return { cities, countries, locationInferred: false };
+}
+
+/**
+ * World regions stored in countries next to ISO codes, like "EU". A region is
+ * an explicit location outside Slovenia: it never makes a job Slovenian, and
+ * EMEA includes Slovenia only when the ad also names it ("SI" listed too).
+ */
+export const REGIONS = ["APAC", "EMEA", "LATAM", "NORAM"] as const;
+
+const REGION_ALIASES: Record<string, (typeof REGIONS)[number]> = {
+  apac: "APAC", apj: "APAC", "asia pacific": "APAC", "asia-pacific": "APAC", "asia and pacific": "APAC",
+  emea: "EMEA",
+  latam: "LATAM", "latin america": "LATAM", "south america": "LATAM",
+  noram: "NORAM", "north america": "NORAM", amer: "NORAM", amers: "NORAM",
+};
+
+/** A region code for a region name ("Asia-Pacific" → "APAC"), or null. */
+export function regionCode(place: string): (typeof REGIONS)[number] | null {
+  return REGION_ALIASES[place.replace(/\s+/g, " ").trim().toLowerCase()] ?? null;
+}
+
+/**
+ * Trims and dedupes cities and countries, upper-cases country codes, turns
+ * region names into region codes, and moves a region the model put among the
+ * cities ("APAC") into countries.
+ */
+export function normalizePlaces(
+  cities: readonly string[],
+  countries: readonly string[],
+): { cities: string[]; countries: string[] } {
+  const outCities: string[] = [];
+  const outCountries: string[] = [];
+  for (const c of countries) {
+    const t = c.trim();
+    if (t) outCountries.push(regionCode(t) ?? t.toUpperCase());
+  }
+  for (const c of cities) {
+    const t = c.replace(/\s+/g, " ").trim();
+    if (!t) continue;
+    const region = regionCode(t);
+    if (region) outCountries.push(region);
+    else outCities.push(t);
+  }
+  return { cities: [...new Set(outCities)], countries: [...new Set(outCountries)] };
 }
 
 function sameSite(a: URL, b: URL): boolean {

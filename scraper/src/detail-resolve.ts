@@ -5,6 +5,7 @@ import type { AdSource } from "./detail-fixture.js";
 import {
   groupForCategory,
   isInSlovenia,
+  normalizePlaces,
   resolveLocation,
   type Category,
   type Group,
@@ -50,8 +51,9 @@ export type DetailResult = {
   summary: string | null;
 };
 
+/** True when the location names a country or region (a region may sit among the cities). */
 const hasCountries = (l: LlmLocation | null): l is LlmLocation =>
-  !!l && l.countries.some((c) => c.trim().length > 0);
+  !!l && normalizePlaces(l.cities, l.countries).countries.length > 0;
 
 const EMAIL_RE = /[\w.+-]+@[\w-]+\.[\w.-]+/;
 const PHONE_RE = /\+?\d[\d\s/().-]{6,}\d/;

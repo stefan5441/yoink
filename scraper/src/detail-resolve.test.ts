@@ -77,6 +77,16 @@ describe("finalizeDetail", () => {
     expect(result).toMatchObject({ cities: ["Ljubljana", "Maribor"], countries: ["SI"], locationInferred: false });
   });
 
+  it("treats a listed region as explicit, never inferring Slovenia (APAC, Remote)", () => {
+    const { result } = finalizeDetail({ ...base, listedLocationParsed: { cities: [], countries: ["APAC"] } });
+    expect(result).toMatchObject({ cities: [], countries: ["APAC"], locationInferred: false, inSlovenia: false });
+  });
+
+  it("picks up a region the model put among the cities", () => {
+    const { result } = finalizeDetail({ ...base, listedLocationParsed: { cities: ["APAC"], countries: [] } });
+    expect(result).toMatchObject({ cities: [], countries: ["APAC"], locationInferred: false, inSlovenia: false });
+  });
+
   it("infers Slovenia without cities when neither gives a location", () => {
     const { result } = finalizeDetail(base);
     expect(result).toMatchObject({ cities: [], countries: ["SI"], locationInferred: true, inSlovenia: true });
