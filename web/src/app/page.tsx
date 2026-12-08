@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRightIcon, CheckIcon, XIcon } from "lucide-react";
 import { JobRow } from "@/components/job-row";
+import { GITHUB_URL } from "@/components/github";
 import { buttonVariants } from "@/components/ui/button";
 import { lastRunLabel } from "@/lib/dates";
 import { homeStats, type AreaCount } from "@/lib/home";
@@ -332,8 +333,12 @@ function SideProject() {
           A side project, not a business
         </h2>
         <p className="text-sm text-subtle-foreground">
-          yoink isn&apos;t meant to make money, and it won&apos;t be. There are no ads, no accounts, no paid
-          listings and no trackers. It isn&apos;t open source yet, but that&apos;s the plan.
+          yoink is free and always will be. There are no ads, no accounts, no paid listings and no trackers.
+          The code is open source under the MIT license, so anyone can{" "}
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
+            read it on GitHub
+          </a>{" "}
+          or suggest a company with a pull request.
         </p>
         <p className="text-sm text-subtle-foreground">
           Read more about what is stored and how the bot behaves on the{" "}
