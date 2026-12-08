@@ -9,6 +9,7 @@ const nav = [
   { href: "/jobs", label: "Jobs" },
   { href: "/companies", label: "Companies" },
   { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ] as const;
 
 /** The pathname is per request, so the links render first without a current page, then stream in. */
@@ -60,7 +61,7 @@ function CurrentNavLinks() {
 
 function NavLinks({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Main" className="flex h-full items-stretch gap-6 text-sm sm:gap-8">
+    <nav aria-label="Main" className="flex h-full items-stretch gap-3 text-meta sm:gap-8 sm:text-sm">
       {nav.map((item) => {
         const current = !!pathname?.startsWith(item.href);
         return (

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
-import { CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -16,8 +15,8 @@ export default function AboutPage() {
         title="About yoink"
         description="What yoink is, how it works, what it stores, and the bot that reads the pages."
       />
-      <article className="flex flex-col gap-12 pb-12 text-sm leading-relaxed text-subtle-foreground [&_h2]:mb-3 [&_h2]:text-base [&_h2]:font-medium [&_h2]:leading-tight [&_h2]:text-foreground [&_p+p]:mt-3 [&_p+ul]:mt-3 [&_ul+p]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:marker:text-muted-foreground">
-        <div className="grid gap-12 md:grid-cols-2 md:gap-8">
+      <article className="flex flex-col gap-12 [&_ul]:space-y-2 [&_p+p]:mt-3 [&_p+ul]:mt-3 [&_ul+p]:mt-3 [&_h2]:mb-3 pb-12 [&_ul]:pl-5 [&_h2]:font-medium text-subtle-foreground [&_h2]:text-foreground [&_ul]:marker:text-muted-foreground text-sm [&_h2]:text-base leading-relaxed [&_h2]:leading-tight [&_ul]:list-disc">
+        <div className="gap-12 md:gap-8 grid md:grid-cols-2">
           <section>
             <h2>What yoink is</h2>
             <ul>
@@ -55,8 +54,8 @@ export default function AboutPage() {
               location, and writes a one-line summary in English.
             </li>
             <li>
-              Only jobs based in Slovenia are listed. A job at a company&apos;s office abroad, or remote with no
-              mention of Slovenia, is left out.
+              Only jobs based in Slovenia are listed. A job at a company&apos;s office abroad, or remote with no mention
+              of Slovenia, is left out.
             </li>
             <li>Titles are shown exactly as published. Every job links to the company&apos;s own ad.</li>
             <li>A job that disappears from its careers page is removed after two daily checks.</li>
@@ -79,9 +78,11 @@ export default function AboutPage() {
         <section>
           <h2>Removing a company</h2>
           <p>
-            If you run a company listed here and would rather not be, email{" "}
-            <span className="font-medium text-foreground">{CONTACT_EMAIL}</span> and we&apos;ll stop reading your
-            careers page and hide your jobs. You can see every tracked company on the{" "}
+            If you run a company listed here and would rather not be,{" "}
+            <Link href="/contact?topic=remove" className={linkClass}>
+              send a removal request
+            </Link>{" "}
+            and we&apos;ll stop reading your careers page and hide your jobs. You can see every tracked company on the{" "}
             <Link href="/companies" className={linkClass}>
               companies page
             </Link>
@@ -103,8 +104,11 @@ export default function AboutPage() {
             <li>It sends one request at a time to a site, with a short pause between requests.</li>
           </ul>
           <p>
-            To block it, disallow <code className={codeClass}>JobBot</code> in your robots.txt, or email{" "}
-            <span className="font-medium text-foreground">{CONTACT_EMAIL}</span>.
+            To block it, disallow <code className={codeClass}>JobBot</code> in your robots.txt, or{" "}
+            <Link href="/contact?topic=remove" className={linkClass}>
+              send a removal request
+            </Link>
+            .
           </p>
         </section>
       </article>

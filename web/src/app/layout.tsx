@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex flex-col h-dvh overflow-hidden">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <header className="z-40 h-14 shrink-0 border-b bg-card shadow-[var(--control-shadow,none)]">
-            <div className="mx-auto flex h-full w-full max-w-[1120px] items-center gap-6 px-4 sm:gap-12">
+            <div className="mx-auto flex h-full w-full max-w-[1120px] items-center gap-3 px-4 sm:gap-12">
               <Wordmark />
               <SiteNav />
               <div className="ml-auto flex items-center gap-3">
