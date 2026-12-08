@@ -1,6 +1,7 @@
 // List stage step 7 (design.md): a job whose listedLocation is clearly outside
 // Slovenia is skipped (no detail fetch). "Clearly" means the text names a
-// foreign country or a well-known foreign city, and nothing in it points to
+// foreign country, a well-known foreign city or a region without Slovenia
+// (APAC, LATAM, North America), and nothing in it points to
 // Slovenia, the EU or several locations. Anything unclear is kept: a wasted
 // detail fetch is cheaper than a missed job. EU-wide listings are kept too:
 // they are shown only if the ad itself names Slovenia, which only the detail
@@ -25,6 +26,11 @@ const BROAD = [
 const FOREIGN_EXTRA = [
   "usa", "us", "u.s.", "u.s.a.", "uk", "u.k.", "uae", "czech republic", "great britain", "england",
   "scotland", "hong kong", "macau", "holland", "the netherlands", "bosnia", "republic of korea",
+];
+
+// World regions without Slovenia. EMEA and EU are in BROAD instead.
+const FOREIGN_REGIONS = [
+  "apac", "asia pacific", "asia-pacific", "latam", "latin america", "north america", "noram",
 ];
 
 const FOREIGN_CITIES = [
@@ -75,7 +81,7 @@ function wordsRegex(terms: readonly string[]): RegExp {
 }
 
 const SLOVENIA_RE = wordsRegex([...SLOVENIAN_PLACES, ...BROAD]);
-const FOREIGN_RE = wordsRegex([...countryNames(), ...FOREIGN_EXTRA, ...FOREIGN_CITIES]);
+const FOREIGN_RE = wordsRegex([...countryNames(), ...FOREIGN_EXTRA, ...FOREIGN_REGIONS, ...FOREIGN_CITIES]);
 
 /** True only when listedLocation names a foreign place and nothing Slovenian or EU-wide. */
 export function isListedOutsideSlovenia(listedLocation: string | null | undefined): boolean {
