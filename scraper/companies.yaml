@@ -303,3 +303,13 @@
   name: 3fs
   careersUrl: https://3fs.bamboohr.com/careers
   enabled: true
+
+- slug: hycu
+  name: HYCU
+  careersUrl: https://www.hycu.com/company/careers
+  enabled: true
+
+- slug: rrc
+  name: RRC
+  careersUrl: https://rrc.si/sl/zaposlitev/
+  enabled: true
