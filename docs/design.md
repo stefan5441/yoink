@@ -261,12 +261,14 @@ A small Next.js (App Router) site styled with shadcn/ui and Tailwind: neutral, c
 | Route               | Shows                                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
 | `/`                 | Home: what yoink is and isn't, live numbers, the newest jobs, and links to Jobs and Companies       |
-| `/jobs`             | Open jobs in Slovenia, newest first, grouped into Today, This week and Older                        |
+| `/jobs`             | Open jobs in Slovenia, newest first, grouped into Today, This week and Older; 24 at a time with infinite scroll |
 | `/companies`        | Every tracked company with its open job count, last successful check and a link to its careers page |
 | `/companies/[slug]` | One company's open jobs, like a copy of its careers page, plus "View careers page"                  |
 | `/about`            | What the site is, how it works, how a company can ask to be removed (links to `/contact`), and the bot page |
 | `/contact`          | The contact form: remove my company, suggest a company, report a problem, feedback, something else  |
 | `/api/revalidate`   | POST with a secret token, called by the scraper after each run                                      |
+
+**Infinite scroll on `/jobs`:** the page renders the first 24 matching jobs; the rest load as the user scrolls, through the `loadMoreJobs` server action. Both read the same cached full list (`getVisibleJobs`), so scrolling never queries the database, and filtering, facet counts and section totals still work over every matching job. The cursor is the last loaded job's `(firstSeenAt, id)`, compared as a key rather than a position (`web/src/lib/pagination.ts`, unit-tested), so a job that closes mid-scroll causes no gaps or repeats. Only the filters are in the URL, not the scroll depth. At far more jobs (~10k+) the action could switch to database keyset queries without changing the cursor or the client.
 
 **Layout:** a filter sidebar on desktop that becomes a sheet on mobile, and the job list on the right.
 
@@ -306,4 +308,5 @@ See `docs/build-plan.md` for the step-by-step version.
 
 1. **Phases 1–2: done.** Scraper, daily run and the site on Netlify.
 2. **Contact form with "suggest a company": done.**
-3. **Next:** pagination on `/jobs` (infinite scroll, cursor-based), Slovenian UI, statistics from stored jobs.
+3. **Pagination on `/jobs`: done.** Infinite scroll, cursor-based.
+4. **Next:** Slovenian UI, statistics from stored jobs.

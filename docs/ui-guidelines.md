@@ -154,6 +154,8 @@ The way in: what yoink is, live numbers, a few of the newest jobs, and links to 
 - **Empty company:** "No open jobs at {company} right now." + link to their careers page.
 - **Loading:** skeleton cards in the same grid and the same height as real cards (no layout shift). No spinners in the list.
 - **Error:** one calm line ("Couldn't load jobs. Try again in a minute.") + retry button. Never a stack trace.
+- **Loading more (`/jobs`):** a row of skeleton cards under the list while the next page loads. If it fails: "Couldn't load more jobs." + a "Try again" button in place of "Load more jobs"; auto-loading stops until it's pressed.
+- **End of the list (`/jobs`):** "That's all N jobs." once more than one page was loaded.
 - **Long content:** titles and summaries stop at 2 lines with an ellipsis; company, place and category truncate on one line and never push "first seen" out of the card.
 
 ## 6. Accessibility (non-negotiable)
@@ -183,7 +185,7 @@ The way in: what yoink is, live numbers, a few of the newest jobs, and links to 
 - No gradients except the wordmark. No glassmorphism, glows or background blobs.
 - No colors on badges other than the category color and the stale amber. No emoji in the UI.
 - No hero section (except the home page intro, see §4), no illustrations, no stock photos, no company logos.
-- No infinite scroll (the list is small; show all, grouped by date).
+- No infinite scroll except the one on `/jobs`: 24 jobs per page, the next page loads about a screen before the end, a visible "Load more jobs" button stays below the list (keyboard users, errors), date headers show totals for the whole list, the counts in the filter bar and sheet are totals, and the footer is reachable once everything is loaded. No scroll depth in the URL. Other lists show everything.
 - No modals for job details: the company's own ad is the detail page.
 - No changing stored text (titles, summaries, locations) for display.
 
