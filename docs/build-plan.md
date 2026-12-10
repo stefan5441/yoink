@@ -73,6 +73,6 @@ The first prototype classified jobs from list pages, which don't contain the inf
 
 ## Phase 4 — Next
 
-- [x] Pagination on `/jobs` (infinite scroll, cursor-based).
 - Slovenian UI.
 - Statistics from stored jobs.
+- Maybe later: pagination on `/jobs` (infinite scroll, cursor-based), only if the page gets too slow (e.g. mobile Lighthouse performance under 95).
