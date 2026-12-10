@@ -32,7 +32,7 @@ describe("pageAfter", () => {
     const seen: number[] = [];
     let cursor: string | null = null;
     do {
-      const page = pageAfter(jobs, cursor, 3);
+      const page: { jobs: typeof jobs; nextCursor: string | null } = pageAfter(jobs, cursor, 3);
       seen.push(...ids(page.jobs));
       cursor = page.nextCursor;
     } while (cursor);

@@ -7,10 +7,12 @@ import { FilterPanel, type FacetCounts } from "@/components/filter-panel";
 import { FilterSheet } from "@/components/filter-sheet";
 import { PageHeader } from "@/components/page-header";
 import { LastRun } from "@/components/last-run";
-import { JobList, JobListSkeleton } from "@/components/job-list";
+import { InfiniteJobList } from "@/components/infinite-job-list";
+import { JobListSkeleton } from "@/components/job-list";
 import { RESULTS_ID } from "@/components/use-filter-navigation";
-import { activeFilterChips, applyFilters, facetCounts, parseFilters } from "@/lib/filters";
+import { activeFilterChips, applyFilters, facetCounts, parseFilters, serializeFilters } from "@/lib/filters";
 import { getVisibleJobs } from "@/lib/jobs";
+import { pageAfter, sectionTotals } from "@/lib/pagination";
 
 export const metadata: Metadata = { title: "Jobs" };
 
@@ -49,6 +51,8 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
   const now = new Date();
 
   const jobs = applyFilters(all, filters);
+  const query = serializeFilters(filters);
+  const firstPage = pageAfter(jobs, null);
   const facets = facetCounts(all, filters);
   const counts: FacetCounts = {
     groups: Object.fromEntries(facets.groups),
@@ -89,7 +93,15 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
         <>
           <ActiveFilters filters={filters} className="mt-4" />
           <div className="mt-4" />
-          <JobList jobs={jobs} now={now} />
+          <InfiniteJobList
+            key={query}
+            initialJobs={firstPage.jobs}
+            initialCursor={firstPage.nextCursor}
+            query={query}
+            total={jobs.length}
+            totals={sectionTotals(jobs, now)}
+            now={now}
+          />
         </>
       ) : all.length === 0 ? (
         <p className="border-y px-3 py-12 text-center text-sm text-subtle-foreground">No jobs yet.</p>
