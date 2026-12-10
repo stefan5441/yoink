@@ -1,10 +1,10 @@
 # yoink — Technical Design
 
-Version 2, Dec 1, 2026. Changed from v1: scraping is now two stages, a daily **list stage** that only finds jobs and a once-per-job **detail stage** that opens each job's own page and classifies it from the full ad. Dec 7, 2026: companies are IT companies hiring in Slovenia, Slovenian or not, and an EU-only job is no longer shown (migration `eu_remote_not_in_slovenia` cleared `inSlovenia` on stored ones).
+Version 2, Dec 1, 2026. Changed from v1: scraping is now two stages, a daily **list stage** that only finds jobs and a once-per-job **detail stage** that opens each job's own page and classifies it from the full ad. Dec 7, 2026: companies are IT companies hiring in Slovenia, Slovenian or not, and an EU-only job is no longer shown (migration `eu_remote_not_in_slovenia` cleared `inSlovenia` on stored ones). Dec 10, 2026: the site is live at `yoink-jobs.netlify.app`.
 
 ## Overview and goals
 
-A free, public website that reads the careers pages of about 100 IT companies hiring in Slovenia, Slovenian or not, every day and shows their open jobs in Slovenia in one place, as if someone had browsed every careers page by hand, and clicked into every job. Each company's careers page is the only source, and every job links straight back to the company's own ad.
+A free, public website that reads the careers pages of ~60 IT companies hiring in Slovenia, Slovenian or not (more are added from suggestions via the contact form), every day and shows their open jobs in Slovenia in one place, as if someone had browsed every careers page by hand, and clicked into every job. Each company's careers page is the only source, and every job links straight back to the company's own ad.
 
 **Goals**
 
@@ -25,8 +25,8 @@ A free, public website that reads the careers pages of about 100 IT companies hi
 
 **Scale assumptions**
 
-- 100 companies at launch, with URLs provided by Stefan; designed for up to 500.
-- Roughly 1,000–2,000 open jobs at any time, about 30–100 new per day.
+- ~60 companies, with more added from suggestions via the contact form; designed for up to 500.
+- Roughly 150–300 open jobs at any time (about 3 per company), usually a few new per day, up to ~20 on busy days.
 - Low traffic: hundreds to a few thousand visits a day.
 
 ## Architecture
@@ -59,14 +59,14 @@ No server is needed. Each part runs on a free tier, and the only ongoing cost is
 
 | Part     | Runs on                                                                     | Free-tier fit                                                                                                                            |
 | -------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Scraper  | GitHub Actions, scheduled workflow, daily at 04:00 UTC                      | Private repo: 2,000 free minutes a month on GitHub Free. Normal days: list stage ~10–15 min + detail stage for 30–100 new jobs ~5–10 min |
+| Scraper  | GitHub Actions, scheduled workflow, daily at 04:00 UTC                      | Normal days: list stage ~10–15 min + detail stage for 2–20 new jobs ~1–5 min                                                             |
 | Database | Neon Postgres via Prisma                                                    | 1 GB storage and 100 CU-hours per project a month; scales to zero after 5 min idle                                                       |
 | Website  | Next.js on Netlify, at `yoink-jobs.netlify.app`                                  | Free plan; pages are cached, so the database is barely touched                                                                           |
-| LLM      | `claude-haiku-5-5` via the Vercel AI SDK (`generateText` + `Output.object`) | Changed list pages (~5–15 calls) + new jobs (~30–100 calls) a day: cents                                                                 |
+| LLM      | `claude-haiku-5-5` via the Vercel AI SDK (`generateText` + `Output.object`) | Changed list pages (~5–15 calls) + new jobs (~2–20 calls) a day: cents                                                                   |
 
-**First run (backfill):** every open job needs a detail fetch, roughly 1,000–2,000 pages. Run it locally once (`pnpm scrape --all`) rather than in Actions, so it doesn't eat the minutes budget. Expect about €1–3 of LLM cost.
+**First run (backfill):** every open job needs a detail fetch, roughly 150–300 pages. Run it locally once (`pnpm scrape`) rather than in Actions. Expect well under €1 of LLM cost.
 
-Secrets (`DATABASE_URL`, the LLM API key, `REVALIDATE_TOKEN`, `DISCORD_WEBHOOK_URL`) live in `.env` locally, GitHub Actions secrets and Netlify environment variables, never in the repo. On Netlify, Next.js runs through its adapter, so confirm early in Phase 2 that on-demand revalidation from the webhook works there.
+Secrets and settings (`DATABASE_URL`, `LLM_MODEL`, `ANTHROPIC_API_KEY`, `REVALIDATE_TOKEN`, `SITE_URL`, `DISCORD_WEBHOOK_URL`, as in `.env.example`) live in `.env` locally, GitHub Actions secrets and Netlify environment variables, never in the repo. On Netlify, Next.js runs through its adapter, so confirm early in Phase 2 that on-demand revalidation from the webhook works there.
 
 ## Job taxonomy and location rule
 
@@ -149,6 +149,7 @@ model Job {
   locationInferred Boolean      @default(false)
   inSlovenia       Boolean      @default(false) // result of the location rule; only true rows are shown
   summary          String?      // our own one-liner in English, never copied text
+  classifierVersion Int         @default(0) // CLASSIFIER_VERSION that classified this row; 0 = not classified yet
 
   // lifecycle
   status           JobStatus    @default(OPEN)
@@ -215,7 +216,7 @@ One generic pipeline for every company, no per-site code. If a page truly needs 
    - **PDF:** download it and extract the text.
    - Requests to the same host run one at a time with a 1–2 s pause.
 10. **Classify.** Send the title, `listedLocation` and the ad text to the LLM: `{ category, seniority, workMode, location: { cities, countries } | null, summary }`. The prompt holds the taxonomy, the classification rules and the location rule, and forbids contact details.
-11. **Resolve and save.** Derive `group` from `category`, run `resolveLocation`, set `inSlovenia`, set `detailStatus = DONE` and `detailFetchedAt`.
+11. **Resolve and save.** Derive `group` from `category`, run `resolveLocation`, set `inSlovenia`, set `detailStatus = DONE`, `detailFetchedAt` and `classifierVersion`.
 12. **Failures.** On a fetch error or an LLM error caused by the job (e.g. an invalid response), increase `detailAttempts`; the job is retried on the next run. A transient LLM error (API unreachable, timeout, overloaded/5xx) doesn't count as an attempt: the job stays `PENDING` and is retried on the next run. After 3 failed attempts: `detailStatus = FAILED`, and the job is classified from its title and `listedLocation` alone, so it still appears on the site.
 
 ### Publish
@@ -224,7 +225,7 @@ One generic pipeline for every company, no per-site code. If a page truly needs 
 
 **Fetch etiquette:** one list-page load per company per day, plus one request per new job (once, ever). A `JobBot/1.0 (+https://yoink-jobs.netlify.app/bot)` User-Agent, robots.txt checked before every fetch, one request at a time per host with a short pause, a 45-second timeout and 1 retry.
 
-**Re-checking details:** not in v1. A job's details are fetched once. Later, stale jobs could be re-checked.
+**Reclassifying:** when the classifier changes, `CLASSIFIER_VERSION` is bumped and `pnpm reclassify [--slug …]` re-fetches and re-labels open and stale jobs classified by an older version, with the same fetch etiquette. If a re-fetch fails, a DONE job keeps its old labels.
 
 ## Job lifecycle
 
@@ -266,7 +267,6 @@ A small Next.js (App Router) site styled with shadcn/ui and Tailwind: neutral, c
 | `/about`            | What the site is, how it works, how a company can ask to be removed (links to `/contact`), and the bot page |
 | `/contact`          | The contact form: remove my company, suggest a company, report a problem, feedback, something else  |
 | `/api/revalidate`   | POST with a secret token, called by the scraper after each run                                      |
-| `/feed.xml`         | RSS of new jobs                                                                                     |
 
 **Layout:** a filter sidebar on desktop that becomes a sheet on mobile, and the job list on the right.
 
@@ -284,7 +284,7 @@ Not legal advice: get a lawyer's view if the project grows or ever makes money.
 
 - **Sources:** companies' own careers pages and the job pages they link to. Never job boards or other aggregators.
 - **Content:** title, location, work mode, our own summary and a link. No copied descriptions, no logos. Ad text is used only to classify and is not stored.
-- **Personal data:** none taken from ads. Cookie-less analytics (Plausible or Umami), no accounts, no cookie banner. Contact form submissions are kept only in Netlify Forms, the notification emails and the Discord channel, never in our database.
+- **Personal data:** none taken from ads. No accounts, no cookie banner. Contact form submissions are kept only in Netlify Forms, the notification emails and the Discord channel, never in our database.
 - **Bot behaviour:** robots.txt respected, one list load per company per day, one fetch per job ever, one request at a time per host, an honest User-Agent pointing to `/bot`.
 - **Opt-out:** a removal request through the contact form on `/contact` (linked from `/about`), confirmed by email to an address on the company's domain. Removal = `enabled: false` and hiding that company's jobs, within 48 hours of confirmation.
 - **Accuracy note:** listings are copied automatically and can be out of date; the company's ad is authoritative.
@@ -297,19 +297,13 @@ The main risk is silent breakage. Every run records a `ScrapeRun` per company, a
 - **Alert:** the workflow fails (and GitHub emails you) if any company has failed 3 days in a row, more than 10% of companies failed in one run, or at least 3 detail fetches failed and they were more than 20% of the run's detail fetches.
 - **Database errors:** transient ones (timeouts, dropped connections, Neon waking up) are retried 3 times with backoff (1, 2, 4 s). A company or job that still fails is logged and recorded as failed if the database is reachable, and the run goes on. A failed write after a successful classification doesn't count as a detail attempt, and neither does a transient LLM error (step 12); the job stays pending, but still counts as a failed detail in the run summary and alerts. `DATABASE_URL` is Neon's pooled connection string; the connect timeout (15 s) is set in code, since node-postgres ignores `connect_timeout` in the URL.
 - **Health on `/companies`:** "last checked OK" per company; a stale one is greyed out.
-- **Minutes budget:** check Actions usage monthly; runs should stay well under 2,000 minutes.
+- **Schedule:** GitHub can start scheduled runs hours late, and disables a scheduled workflow after 60 days without repo activity; re-enable it in the Actions tab if runs stop.
 - **Spot-check:** weekly, compare 5 random companies with their live careers pages, and open 5 random jobs to check their category and seniority.
 
 ## Roadmap
 
 See `docs/build-plan.md` for the step-by-step version.
 
-1. **Phase 1: scraper.** List stage, detail stage, then database, lifecycle and the daily run, on 20 companies.
-2. **Phase 2: site.** shadcn/ui list, filters and company pages on Netlify, revalidated by the webhook.
-3. **Phase 3: all 100 companies.** Add the rest in batches of 20.
-4. **Phase 4: extras.** RSS, email digest, Slovenian UI, "suggest a company" form.
-
-## Open questions
-
-- [ ] **Email alerts:** in v1, or RSS first.
-- [ ] **Re-checking details** of long-open jobs: when, if ever.
+1. **Phases 1–2: done.** Scraper, daily run and the site on Netlify.
+2. **Contact form with "suggest a company": done.**
+3. **Next:** pagination on `/jobs` (infinite scroll, cursor-based), Slovenian UI, statistics from stored jobs.

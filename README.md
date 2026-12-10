@@ -4,7 +4,7 @@ Every open job in Slovenia at IT companies hiring here, Slovenian or not, in one
 
 **Live site: [yoink-jobs.netlify.app](https://yoink-jobs.netlify.app)**
 
-yoink tracks around 100 companies. Every job links straight back to the company's own ad. There are no job boards or aggregators in between, and the site doesn't rewrite the ads.
+yoink tracks around 60 companies. Every job links straight back to the company's own ad. There are no job boards or aggregators in between, and the site doesn't rewrite the ads.
 
 ## How it works
 
