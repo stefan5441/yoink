@@ -1,6 +1,6 @@
 import { ArrowUpRightIcon, Building2Icon, BriefcaseIcon, HouseIcon, LaptopIcon, MapPinIcon } from "lucide-react";
+import { CategoryBadge } from "@/components/category-badge";
 import { Badge } from "@/components/ui/badge";
-import { categoryHue } from "@/lib/category-style";
 import { firstSeenLabel } from "@/lib/dates";
 import type { ListedJob } from "@/lib/job";
 import { categoryLabel, WORK_MODE_LABELS } from "@/lib/labels";
@@ -12,7 +12,6 @@ const WORK_MODE_ICONS = { onsite: BriefcaseIcon, hybrid: LaptopIcon, remote: Hou
  * then the title, company / place / work mode with icons, and our summary.
  */
 export function JobRow({ job, now, showCompany = true }: { job: ListedJob; now: Date; showCompany?: boolean }) {
-  const category = categoryLabel(job.category);
   const mode = job.workMode && job.workMode !== "unspecified" ? (job.workMode as keyof typeof WORK_MODE_ICONS) : null;
   const ModeIcon = mode ? WORK_MODE_ICONS[mode] : null;
   const place = job.cities.length ? job.cities.join(", ") : "Slovenia";
@@ -27,16 +26,7 @@ export function JobRow({ job, now, showCompany = true }: { job: ListedJob; now: 
         className="flex w-full min-w-0 flex-col gap-4 rounded-lg border bg-card p-6 text-foreground shadow-[var(--card-shadow,none)] transition-[color,background-color,border-color,box-shadow] duration-100 visited:text-subtle-foreground hover:border-input hover:bg-[var(--card-hover,var(--hover))] hover:shadow-[var(--card-shadow-hover,none)] focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <div className="flex min-h-6 items-start justify-between gap-3">
-          {category ? (
-            <span
-              style={{ "--category-hue": categoryHue(job.category) } as React.CSSProperties}
-              className="category-badge inline-flex h-6 max-w-full min-w-0 items-center rounded-md px-2 text-xs font-medium"
-            >
-              <span className="truncate">{category}</span>
-            </span>
-          ) : (
-            <span />
-          )}
+          {categoryLabel(job.category) ? <CategoryBadge category={job.category} /> : <span />}
           <span className="flex shrink-0 flex-col items-end gap-1">
             <span className="text-meta whitespace-nowrap text-muted-foreground tabular-nums">{firstSeen}</span>
             {job.stale && <Badge variant="stale">old posting</Badge>}
