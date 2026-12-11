@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -22,8 +23,8 @@ export function SiteNav() {
 }
 
 /**
- * The `yoink` wordmark, which links home: bold, a little letter-spaced, with the one gradient in the UI.
- * It has no visible current-page marker; on the home page it is only `aria-current`.
+ * The logo icon and the `yoink` wordmark, which link home. Its text is colored like a nav link:
+ * muted, and foreground on hover or on the home page.
  */
 export function Wordmark() {
   return (
@@ -37,16 +38,19 @@ function CurrentWordmark() {
   return <WordmarkLink current={usePathname() === "/"} />;
 }
 
-const GRADIENT = "bg-linear-to-r from-blue-600 to-violet-600 dark:from-blue-400 dark:to-violet-400";
-
 function WordmarkLink({ current }: { current: boolean }) {
   return (
     <Link
       href="/"
       aria-current={current ? "page" : undefined}
-      className="flex h-full items-center rounded-md focus-visible:outline-2 focus-visible:-outline-offset-2"
+      className={cn(
+        // Colored like a nav link: muted, foreground on hover and on the current page (home).
+        "flex h-full items-center gap-2 rounded-md transition-colors duration-100 hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2",
+        current ? "text-foreground" : "text-muted-foreground",
+      )}
     >
-      <span className={cn(GRADIENT, "bg-clip-text text-xl font-bold tracking-wider text-transparent")}>yoink</span>
+      <Image src="/favicon.svg" alt="" width={32} height={32} className="size-8 rounded-md" />
+      <span className="text-lg font-semibold">yoink</span>
     </Link>
   );
 }

@@ -21,8 +21,8 @@ The rulebook for every change to `/web`. Read this before touching any UI. When 
 ### Typography
 
 - One font family: **Wix Madefor Text** (Google Fonts, `latin` + `latin-ext`), with a base letter-spacing of 0.01em. No mono in the UI.
-- Sizes (px): 12 · 13 · 14 · 16 · 20 · 24. Body text 14. Job title 16. Section titles 20. Page title and stat numbers 24. The home headline (36/48) and the wordmark (20) are the only exceptions, see §4.
-- Weights: 400 (text), 500 (job titles, section titles, labels), 600 (page titles, the home headline, home stat numbers). 700 only for the wordmark.
+- Sizes (px): 12 · 13 · 14 · 16 · 20 · 24. Body text 14. Job title 16. Section titles 20. Page title and stat numbers 24. The home headline (36/48) and the wordmark (18) are the only exceptions, see §4.
+- Weights: 400 (text), 500 (job titles, section titles, labels), 600 (page titles, the home headline, home stat numbers). 600 also for the wordmark.
 - Numbers (counts, dates) use `tabular-nums`.
 - Line height: 1.4 for text, 1.25 for titles.
 
@@ -33,7 +33,6 @@ The rulebook for every change to `/web`. Read this before touching any UI. When 
 - Text has 3 levels only: primary (titles), secondary (company, meta), muted (dates, counts).
 - **Category badges are colored**, one solid color per category (`.category-badge` in `globals.css`, hue from `lib/category-style.ts`). Each category in taxonomy order turns the hue by the golden angle (~137.5°), so neighbouring categories land far apart. Light: `oklch(0.52 0.15 hue)` with white text. Dark: `oklch(0.4 0.09 hue)` with a lightly tinted near-white text. Both pass AA at 12px. An unknown category is grey. Don't add hand-picked colors per category.
 - **"Old posting"** (stale) is a muted amber badge.
-- **The wordmark** uses a blue → violet gradient (`blue-600 → violet-600`, `blue-400 → violet-400` in dark). It's the only gradient in the UI.
 - Light and dark mode both first-class. Dark mode is not just inverted: backgrounds are near-black (`zinc-950`), not pure black.
 - Contrast meets WCAG AA (4.5:1 for text, 3:1 for UI elements) in both modes.
 
@@ -67,8 +66,8 @@ Layered surfaces instead of one flat background. All of it lives in one `html.de
 
 ### Header
 
-- Left: `yoink` wordmark (links home), then nav: Jobs · Companies · About · Contact. Below 640px the nav text is 13px and the gaps 12px, so it fits at 360px without horizontal scrolling. Nav links are muted text (`--muted-foreground`); the current page is foreground text, medium weight. No bar or background. The wordmark has no visible current-page marker.
-- The wordmark is the one exception to the type rules: 20px, bold (700), wide letter-spacing, gradient text (see Color).
+- Left: the 32px logo icon (`public/favicon.svg`) and the `yoink` wordmark, together one link home, then nav: Jobs · Companies · About · Contact. Below 640px the nav text is 13px and the gaps 12px, so it fits at 360px without horizontal scrolling. Nav links are muted text (`--muted-foreground`); the current page is foreground text, medium weight. No bar or background.
+- The wordmark is 18px, semibold (600), colored like a nav link: muted, foreground on hover and on the home page.
 - Right: a muted line "Updated daily · last run: today 05:12" (from the latest successful ScrapeRun), then a GitHub icon link to the repo (ghost icon button, opens in a new tab), then the theme toggle. On phones the line moves to the top of the Jobs page and the GitHub icon is hidden (the footer links to the repo), so the header fits at 360px.
 - 56px tall, `--card` background, a bottom border and `--control-shadow`. No background blur effects.
 
@@ -189,7 +188,7 @@ The way in: what yoink is, live numbers, a few of the newest jobs, and links to 
 
 - No card inside a card. No padding beyond 24px on cards.
 - No shadows other than the depth variables (§3) and overlays. No hover lift or scale.
-- No gradients except the wordmark. No glassmorphism, glows or background blobs.
+- No gradients. No glassmorphism, glows or background blobs.
 - No colors on badges other than the category color and the stale amber. No emoji in the UI.
 - No hero section (except the home page intro, see §4), no illustrations, no stock photos, no company logos.
 - No infinite scroll (the list is small; show all, grouped by date).

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Wix_Madefor_Text } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Suspense } from "react";
@@ -17,7 +17,19 @@ const wixMadeforText = Wix_Madefor_Text({
 export const metadata: Metadata = {
   title: { default: "yoink · Open IT jobs in Slovenia, from company careers pages", template: "%s · yoink" },
   description: "Every open job in Slovenia at IT companies hiring here, read daily from their own careers pages.",
+  metadataBase: new URL("https://yoink-jobs.netlify.app"),
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
+  },
+  openGraph: { images: [{ url: "/icon-512.png", width: 512, height: 512 }] },
+  twitter: { card: "summary", images: ["/icon-512.png"] },
 };
+
+export const viewport: Viewport = { themeColor: "#6C2BD9" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
