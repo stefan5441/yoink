@@ -67,7 +67,7 @@ Layered surfaces instead of one flat background. All of it lives in one `html.de
 
 ### Header
 
-- Left: `yoink` wordmark (links home), then nav: Jobs · Companies · About · Contact. Below 640px the nav text is 13px and the gaps 12px, so it fits at 360px without horizontal scrolling. The current page gets a 2px bar on the header's bottom border (foreground color); on the home page the wordmark is current and its bar uses the wordmark gradient.
+- Left: `yoink` wordmark (links home), then nav: Jobs · Companies · About · Contact. Below 640px the nav text is 13px and the gaps 12px, so it fits at 360px without horizontal scrolling. Nav links are muted text (`--muted-foreground`); the current page is foreground text, medium weight. No bar or background. The wordmark has no visible current-page marker.
 - The wordmark is the one exception to the type rules: 20px, bold (700), wide letter-spacing, gradient text (see Color).
 - Right: a muted line "Updated daily · last run: today 05:12" (from the latest successful ScrapeRun), then a GitHub icon link to the repo (ghost icon button, opens in a new tab), then the theme toggle. On phones the line moves to the top of the Jobs page and the GitHub icon is hidden (the footer links to the repo), so the header fits at 360px.
 - 56px tall, `--card` background, a bottom border and `--control-shadow`. No background blur effects.
