@@ -337,13 +337,14 @@ function SideProject() {
           The code is open source under the MIT license, so anyone can{" "}
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
             read it on GitHub
-          </a>{" "}
-          or suggest a company with a pull request.
+          </a>
+          .
         </p>
         <p className="text-sm text-subtle-foreground">
-          Read more about what is stored and how the bot behaves on the{" "}
-          <Link href="/about" className={LINK}>
-            About page
+          Know a company that should be here, have an idea to make yoink better, or want your company
+          removed?{" "}
+          <Link href="/contact?topic=suggest" className={LINK}>
+            Get in touch
           </Link>
           .
         </p>

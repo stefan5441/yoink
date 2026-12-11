@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Wix_Madefor_Text } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Suspense } from "react";
 import { GitHubLink } from "@/components/github";
@@ -9,7 +9,7 @@ import { SiteNav, Wordmark } from "@/components/site-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
-const geistSans = Geist({
+const wixMadeforText = Wix_Madefor_Text({
   variable: "--font-sans",
   subsets: ["latin", "latin-ext"],
 });
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} depth h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${wixMadeforText.variable} depth h-full antialiased`}>
       <body className="flex flex-col h-dvh overflow-hidden">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <header className="z-40 h-14 shrink-0 border-b bg-card shadow-[var(--control-shadow,none)]">

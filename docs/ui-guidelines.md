@@ -20,7 +20,7 @@ The rulebook for every change to `/web`. Read this before touching any UI. When 
 
 ### Typography
 
-- One font family: **Geist Sans** (Next.js default). No mono in the UI.
+- One font family: **Wix Madefor Text** (Google Fonts, `latin` + `latin-ext`), with a base letter-spacing of 0.01em. No mono in the UI.
 - Sizes (px): 12 · 13 · 14 · 16 · 20 · 24. Body text 14. Job title 16. Section titles 20. Page title and stat numbers 24. The home headline (36/48) and the wordmark (20) are the only exceptions, see §4.
 - Weights: 400 (text), 500 (job titles, section titles, labels), 600 (page titles, the home headline, home stat numbers). 700 only for the wordmark.
 - Numbers (counts, dates) use `tabular-nums`.
@@ -131,17 +131,26 @@ The way in: what yoink is, live numbers, a few of the newest jobs, and links to 
 
 ### Companies page (`/companies`)
 
-- A simple list/table: company name (link to its page) · open jobs count · last checked · "Careers page ↗".
-- Sorted by open jobs (most first). Companies with a stale check are muted, with a tooltip explaining why.
+- One panel (`--card`, border, 8px radius, `--card-shadow`) holding a divided list, one row per company. Sorted by open jobs (most first).
+- Desktop columns: company name (with "N new this week" under it in 13px muted, when there are any) · open jobs count · last checked · "Careers page ↗". Rows are all the same height.
+- Phones: the name, then "12 jobs · 3 new · checked today", with "Careers page ↗" on the right.
+- The whole row links to the company page and gets the card hover background; the careers link and the stale tooltip sit above it and stay separately clickable.
+- Companies with a stale check are muted, with a tooltip explaining why.
 
 ### Company page (`/companies/[slug]`)
 
 - "← All companies", then the page header: company name, "N open jobs · last checked", and "View careers page ↗" on the right.
 - Then the same job grid as `/jobs`, without the company line on the cards.
 
+### About page (`/about`)
+
+- A plain document, no panels: the page header, then sections, each a title (16px, weight 500) over its text, with a top border and 24px vertical padding. Body 14px secondary, relaxed line height, bulleted lists, text capped at 65 characters a line.
+- From 1024px the sections run in two columns (48px apart): what yoink is · isn't · what is stored · removing a company on the left; how it works · the bot on the right. One column below that, in the same order.
+
 ### Contact page (`/contact`)
 
 - The page header, then the form in a card (2/3 width from 1024px) next to a "What happens next" panel (1/3); one column below 1024px, form first.
+- The "What happens next" panel follows the selected topic: removal is confirmed by work email and the jobs are hidden within 48 hours; a suggestion is checked and added after the next daily run; a problem is looked into (a link helps); feedback and anything else are read. Every topic ends with the line on where messages are kept (Netlify Forms).
 - A native "What's this about?" `<select>` on top decides which fields show. Values typed carry over when the topic changes.
 - Labels above fields, 14px weight 500; optional fields say "(optional)", no asterisks. Hints 13px muted under the field. The free-mail warning on the work email is 13px amber text with an icon, and doesn't block sending.
 - Inputs and selects: native elements, 6px radius, `--input` border, brand focus ring; 44px tall with 16px text on phones (no iOS zoom), 36px and 14px from 768px. Name and role sit side by side from 768px.
