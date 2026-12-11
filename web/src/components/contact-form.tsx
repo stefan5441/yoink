@@ -1,6 +1,5 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { TriangleAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,14 +32,8 @@ const HALF_WIDTH: ReadonlySet<FieldName> = new Set(["name", "role"]);
 type Values = Partial<Record<FieldName, string>>;
 type Status = { kind: "idle" | "sending" | "error" } | { kind: "sent"; topic: Topic; values: Values };
 
-/** The form with its topic preselected from `?topic=` (the about page links to `?topic=remove`). */
-export function ContactFormFromQuery() {
-  const topic = useSearchParams().get("topic");
-  return <ContactForm key={topic} initialTopic={isTopic(topic) ? topic : "remove"} />;
-}
-
-export function ContactForm({ initialTopic }: { initialTopic: Topic }) {
-  const [topic, setTopic] = useState<Topic>(initialTopic);
+/** The topic is held by the caller, so the page can show what happens next for it. */
+export function ContactForm({ topic, onTopicChange }: { topic: Topic; onTopicChange: (topic: Topic) => void }) {
   // Shared across topics, so a value typed under one topic carries over to the next.
   const [values, setValues] = useState<Values>({});
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -78,7 +71,7 @@ export function ContactForm({ initialTopic }: { initialTopic: Topic }) {
           name="topic"
           value={topic}
           onChange={(e) => {
-            if (isTopic(e.target.value)) setTopic(e.target.value);
+            if (isTopic(e.target.value)) onTopicChange(e.target.value);
           }}
         >
           {TOPICS.map((t) => (
