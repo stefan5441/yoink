@@ -83,7 +83,7 @@ async function Live() {
 
   return (
     <>
-      <section aria-label="yoink in numbers" className={cn(PANEL, "grid grid-cols-2 md:grid-cols-4")}>
+      <section aria-label="yoink in numbers" className={cn(PANEL, "grid grid-cols-2 lg:grid-cols-4")}>
         <Stat label="open jobs" value={stats.openJobs.toLocaleString("en-US")} />
         <Stat label="companies" value={companies.length.toLocaleString("en-US")} />
         <Stat label="new this week" value={stats.newThisWeek.toLocaleString("en-US")} />
@@ -93,7 +93,7 @@ async function Live() {
           value={
             lastRun ? (
               <span className="inline-flex items-center gap-2">
-                <span aria-hidden className="size-2 rounded-full bg-muted-foreground" />
+                <span aria-hidden className="size-2 shrink-0 rounded-full bg-muted-foreground" />
                 {lastRunLabel(lastRun, now)}
               </span>
             ) : (
@@ -141,21 +141,24 @@ function Stat({
 }: {
   label: string;
   value: React.ReactNode;
-  /** For a value too long for a half-width cell on phones ("yesterday 13:47"). */
+  /** For a value too long for a half-width cell on phones ("yesterday 13:47"): 16px there, and it may wrap
+   * onto two lines on the narrowest screens. */
   small?: boolean;
 }) {
   return (
-    // Borders between cells: a left border on every cell but the first of each row, a top border on the second row.
-    <div className="flex min-w-0 flex-col gap-1 p-4 md:p-6 [&:nth-child(even)]:border-l max-md:[&:nth-child(n+3)]:border-t md:[&:not(:first-child)]:border-l">
+    // 2×2 below 1024px, 4 across from there. Borders between cells: a left border on every cell but the first of
+    // each row, a top border on the second row.
+    <div className="flex min-w-0 flex-col gap-1 p-4 md:p-6 [&:nth-child(even)]:border-l max-lg:[&:nth-child(n+3)]:border-t lg:[&:not(:first-child)]:border-l">
       <span
         className={cn(
-          "flex h-8 items-center font-semibold whitespace-nowrap text-foreground tabular-nums",
-          small ? "text-base md:text-2xl" : "text-2xl",
+          "flex min-h-8 items-center font-semibold text-foreground tabular-nums",
+          small ? "text-base leading-tight md:text-2xl" : "text-2xl whitespace-nowrap",
         )}
       >
         {value}
       </span>
-      <span className="text-meta text-muted-foreground">{label}</span>
+      {/* Pinned to the bottom, so labels in a row line up when a value wraps. */}
+      <span className="mt-auto text-meta text-muted-foreground">{label}</span>
     </div>
   );
 }
@@ -218,7 +221,7 @@ function SeeAll({ href, children }: { href: string; children: React.ReactNode })
 function LiveSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-12">
-      <div className={cn(PANEL, "grid grid-cols-2 md:grid-cols-4")}>
+      <div className={cn(PANEL, "grid grid-cols-2 lg:grid-cols-4")}>
         {["open jobs", "companies", "new this week", "last checked"].map((label) => (
           <Stat key={label} label={label} value={<span className="h-6 w-16 rounded-sm bg-muted" />} />
         ))}
