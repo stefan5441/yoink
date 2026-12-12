@@ -5,7 +5,9 @@
 # Env vars (Netlify UI): DATABASE_URL (Builds + Functions: prisma generate and
 # prerendering need it at build time), REVALIDATE_TOKEN (Functions),
 # DISCORD_WEBHOOK_URL (Functions: netlify/functions/submission-created.mts posts each
-# contact form submission to Discord; optional).
+# contact form submission to Discord; optional), GITHUB_DISPATCH_TOKEN (Functions:
+# netlify/functions/trigger-scrape.mts starts the daily scrape; a fine-grained GitHub
+# token for this repo with Actions read and write).
 
 [build]
   # Generate the Prisma client explicitly: web/src/generated/ is gitignored and

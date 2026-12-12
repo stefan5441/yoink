@@ -46,6 +46,7 @@ cp .env.example .env    # then fill it in, see below
 | `REVALIDATE_TOKEN` | scraper, site | Any random string. The scraper uses it to tell the site to refresh |
 | `SITE_URL` | scraper | Site to refresh after a run, e.g. `http://localhost:3000` |
 | `DISCORD_WEBHOOK_URL` | site, optional | Receives contact form submissions (Netlify Functions only) |
+| `GITHUB_DISPATCH_TOKEN` | site (Netlify Functions only) | GitHub token (Actions read and write) that starts the daily scrape |
 
 Set up the database and a browser:
 

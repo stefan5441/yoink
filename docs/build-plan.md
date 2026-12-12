@@ -54,8 +54,9 @@ The first prototype classified jobs from list pages, which don't contain the inf
 ## Phase 1d — Daily run ✅
 
 - Backfill once locally: `pnpm scrape` on all 20 companies.
-- GitHub Actions workflow (daily, 04:00 UTC, plus manual trigger), secrets, job summary, failure alerts.
-- Run it manually a few times, then turn on the schedule.
+- GitHub Actions workflow (manual trigger only), secrets, job summary, failure alerts.
+- Started daily at 04:00 UTC by the Netlify scheduled function `web/netlify/functions/trigger-scrape.mts` via `workflow_dispatch` (needs `GITHUB_DISPATCH_TOKEN` on Netlify).
+- Run it manually a few times before relying on the daily trigger.
 
 ## Phase 2 — Site (fresh Claude Code session)
 

@@ -1,10 +1,9 @@
 # Daily scrape (design.md, Scraping pipeline; build-plan.md Phase 1d).
+# Started daily at 04:00 UTC by the Netlify scheduled function web/netlify/functions/trigger-scrape.mts.
 # Fails when an alert rule fires (scraper/src/run-report.ts), so GitHub emails you.
 name: Daily scrape
 
 on:
-  schedule:
-    - cron: "0 4 * * *" # 04:00 UTC
   workflow_dispatch:
 
 concurrency:

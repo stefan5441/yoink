@@ -59,14 +59,14 @@ No server is needed. Each part runs on a free tier, and the only ongoing cost is
 
 | Part     | Runs on                                                                     | Free-tier fit                                                                                                                            |
 | -------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Scraper  | GitHub Actions, scheduled workflow, daily at 04:00 UTC                      | Normal days: list stage ~10–15 min + detail stage for 2–20 new jobs ~1–5 min                                                             |
+| Scraper  | GitHub Actions workflow, started daily at 04:00 UTC by a Netlify scheduled function (`workflow_dispatch`) | Normal days: list stage ~10–15 min + detail stage for 2–20 new jobs ~1–5 min                                                             |
 | Database | Neon Postgres via Prisma                                                    | 1 GB storage and 100 CU-hours per project a month; scales to zero after 5 min idle                                                       |
 | Website  | Next.js on Netlify, at `yoink-jobs.netlify.app`                                  | Free plan; pages are cached, so the database is barely touched                                                                           |
 | LLM      | `claude-haiku-5-5` via the Vercel AI SDK (`generateText` + `Output.object`) | Changed list pages (~5–15 calls) + new jobs (~2–20 calls) a day: cents                                                                   |
 
 **First run (backfill):** every open job needs a detail fetch, roughly 150–300 pages. Run it locally once (`pnpm scrape`) rather than in Actions. Expect well under €1 of LLM cost.
 
-Secrets and settings (`DATABASE_URL`, `LLM_MODEL`, `ANTHROPIC_API_KEY`, `REVALIDATE_TOKEN`, `SITE_URL`, `DISCORD_WEBHOOK_URL`, as in `.env.example`) live in `.env` locally, GitHub Actions secrets and Netlify environment variables, never in the repo. On Netlify, Next.js runs through its adapter, so confirm early in Phase 2 that on-demand revalidation from the webhook works there.
+Secrets and settings (`DATABASE_URL`, `LLM_MODEL`, `ANTHROPIC_API_KEY`, `REVALIDATE_TOKEN`, `SITE_URL`, `DISCORD_WEBHOOK_URL`, as in `.env.example`, plus `GITHUB_DISPATCH_TOKEN` on Netlify only) live in `.env` locally, GitHub Actions secrets and Netlify environment variables, never in the repo. On Netlify, Next.js runs through its adapter, so confirm early in Phase 2 that on-demand revalidation from the webhook works there.
 
 ## Job taxonomy and location rule
 
@@ -297,7 +297,7 @@ The main risk is silent breakage. Every run records a `ScrapeRun` per company, a
 - **Alert:** the workflow fails (and GitHub emails you) if any company has failed 3 days in a row, more than 10% of companies failed in one run, or at least 3 detail fetches failed and they were more than 20% of the run's detail fetches.
 - **Database errors:** transient ones (timeouts, dropped connections, Neon waking up) are retried 3 times with backoff (1, 2, 4 s). A company or job that still fails is logged and recorded as failed if the database is reachable, and the run goes on. A failed write after a successful classification doesn't count as a detail attempt, and neither does a transient LLM error (step 12); the job stays pending, but still counts as a failed detail in the run summary and alerts. `DATABASE_URL` is Neon's pooled connection string; the connect timeout (15 s) is set in code, since node-postgres ignores `connect_timeout` in the URL.
 - **Health on `/companies`:** "last checked OK" per company; a stale one is greyed out.
-- **Schedule:** GitHub can start scheduled runs hours late, and disables a scheduled workflow after 60 days without repo activity; re-enable it in the Actions tab if runs stop.
+- **Schedule:** the run is started daily at 04:00 UTC by the Netlify scheduled function `web/netlify/functions/trigger-scrape.mts`, which dispatches the workflow via `workflow_dispatch` using `GITHUB_DISPATCH_TOKEN`. If the dispatch fails, the function shows as failed in the Netlify function logs.
 - **Spot-check:** weekly, compare 5 random companies with their live careers pages, and open 5 random jobs to check their category and seniority.
 
 ## Roadmap
