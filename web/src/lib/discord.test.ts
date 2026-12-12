@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISCORD_LIMITS, discordMessage, embedLength, truncate } from "./discord";
+import { DISCORD_LIMITS, discordAlert, discordMessage, embedLength, staleScrapeAlert, truncate } from "./discord";
 
 describe("truncate", () => {
   it("keeps short text and cuts long text with an ellipsis, within the limit", () => {
@@ -92,5 +92,33 @@ describe("discordMessage", () => {
     const [e] = discordMessage({ ...data, topic: "unknown" }).embeds;
     expect(embedLength(e)).toBeLessThanOrEqual(DISCORD_LIMITS.total);
     expect(e.fields[0].name).toBe("Topic");
+  });
+});
+
+describe("discordAlert", () => {
+  it("is plain content with mentions disabled, cut to 2000 characters", () => {
+    const msg = discordAlert("@everyone hi");
+    expect(msg.content).toBe("@everyone hi");
+    expect(msg.allowed_mentions).toEqual({ parse: [] });
+    expect(Array.from(discordAlert("x".repeat(3000)).content)).toHaveLength(2000);
+  });
+});
+
+describe("staleScrapeAlert", () => {
+  const now = new Date("2026-12-12T10:00:00Z");
+  const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000);
+
+  it("is null for a recent run, up to just under 26 hours", () => {
+    expect(staleScrapeAlert(hoursAgo(6), now)).toBeNull();
+    expect(staleScrapeAlert(hoursAgo(25 + 59 / 60), now)).toBeNull();
+  });
+
+  it("alerts from 26 hours on, with whole hours and the UTC time of the last run", () => {
+    expect(staleScrapeAlert(hoursAgo(26), now)).toBe("⚠️ yoink: no scrape in 26 hours (last run: 2026-12-11 08:00 UTC)");
+    expect(staleScrapeAlert(hoursAgo(30.5), now)).toBe("⚠️ yoink: no scrape in 30 hours (last run: 2026-12-11 03:30 UTC)");
+  });
+
+  it("alerts when there is no run at all", () => {
+    expect(staleScrapeAlert(null, now)).toBe("⚠️ yoink: no scrape run recorded yet (last run: none)");
   });
 });

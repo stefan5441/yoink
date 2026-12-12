@@ -1,6 +1,7 @@
 /**
  * Turns a verified Netlify Forms submission of the contact form into a Discord webhook message
- * (netlify/functions/submission-created.mts). Pure, so it's unit-tested.
+ * (netlify/functions/submission-created.mts), and builds the one-line monitoring alerts
+ * (netlify/functions/trigger-scrape.mts, scrape-heartbeat.mts). Pure apart from postDiscord, so it's unit-tested.
  */
 import { PROBLEM_TYPES, TOPIC_FIELDS, isTopic, topicLabel, type FieldName } from "./contact";
 
@@ -133,4 +134,46 @@ function fitTotal(e: DiscordEmbed): void {
     e.fields.splice(i, 1);
     excess = embedLength(e) - DISCORD_LIMITS.total;
   }
+}
+
+/** A plain-text webhook message, for monitoring alerts. */
+export type DiscordAlert = {
+  username: string;
+  content: string;
+  /** Never ping anyone. */
+  allowed_mentions: { parse: [] };
+};
+
+/** Discord's limit on a message's `content`. */
+const CONTENT_MAX = 2000;
+
+/** A one-line monitoring alert, with mentions disabled. */
+export function discordAlert(text: string): DiscordAlert {
+  return { username: "yoink monitor", content: truncate(text, CONTENT_MAX), allowed_mentions: { parse: [] } };
+}
+
+/** Hours without a scrape before the heartbeat alerts: the daily run plus some slack. */
+export const STALE_SCRAPE_HOURS = 26;
+
+/**
+ * The heartbeat's alert text when the newest scrape run started `maxHours` or more before `now`, or when there is
+ * no run at all; null when it's recent enough.
+ */
+export function staleScrapeAlert(last: Date | null, now: Date, maxHours = STALE_SCRAPE_HOURS): string | null {
+  if (!last) return "⚠️ yoink: no scrape run recorded yet (last run: none)";
+  const hours = Math.floor((now.getTime() - last.getTime()) / 3_600_000);
+  if (hours < maxHours) return null;
+  const when = last.toISOString().slice(0, 16).replace("T", " ");
+  return `⚠️ yoink: no scrape in ${hours} hours (last run: ${when} UTC)`;
+}
+
+/** Posts a webhook message; throws on a network error, a timeout or any answer other than 2xx. */
+export async function postDiscord(url: string, message: DiscordMessage | DiscordAlert, timeoutMs = 8000): Promise<void> {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(message),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) throw new Error(`Discord answered ${res.status}: ${(await res.text()).slice(0, 500)}`);
 }
