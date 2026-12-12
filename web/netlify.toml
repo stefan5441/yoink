@@ -3,9 +3,12 @@
 # root, and paths here are relative to it.
 #
 # Env vars (Netlify UI): DATABASE_URL (Builds + Functions: prisma generate and
-# prerendering need it at build time), REVALIDATE_TOKEN (Functions),
-# DISCORD_WEBHOOK_URL (Functions: netlify/functions/submission-created.mts posts each
-# contact form submission to Discord; optional), GITHUB_DISPATCH_TOKEN (Functions:
+# prerendering need it at build time; netlify/functions/scrape-heartbeat.mts reads the
+# newest scrape run), REVALIDATE_TOKEN (Functions),
+# DISCORD_WEBHOOK_URL (Functions: submission-created.mts posts each contact form
+# submission to Discord, trigger-scrape.mts posts an alert when the dispatch fails, and
+# scrape-heartbeat.mts posts one when no scrape ran in 26 hours; optional, but without it
+# there are no alerts), GITHUB_DISPATCH_TOKEN (Functions:
 # netlify/functions/trigger-scrape.mts starts the daily scrape; a fine-grained GitHub
 # token for this repo with Actions read and write).
 
