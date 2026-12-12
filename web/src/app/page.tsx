@@ -113,7 +113,7 @@ async function Live() {
               <SeeAll href="/jobs">See all jobs</SeeAll>
             </div>
             {/* Six on wider screens (two full rows), three on phones so the page doesn't turn into the list. */}
-            <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-md:[&>li:nth-child(n+4)]:hidden">
+            <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 max-md:[&>li:nth-child(n+4)]:hidden">
               {jobs.slice(0, 6).map((job) => (
                 <JobRow key={job.id} job={job} now={now} />
               ))}

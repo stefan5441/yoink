@@ -6,7 +6,7 @@ import type { ListedJob } from "@/lib/job";
  * Jobs split into Today / This week / Older by when they were first seen. The section headers stick under
  * the site header; pages with another sticky bar set `--list-sticky-top` to its bottom edge.
  */
-const GRID = "grid gap-6 pt-4 md:grid-cols-2 lg:grid-cols-3";
+const GRID = "grid grid-cols-1 gap-6 pt-4 md:grid-cols-2 lg:grid-cols-3";
 
 export function JobList({ jobs, now, showCompany = true }: { jobs: ListedJob[]; now: Date; showCompany?: boolean }) {
   return (
