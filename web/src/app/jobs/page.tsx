@@ -72,8 +72,8 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
         </>
       }
     >
-      {/* The header has no room for the freshness line on phones, so it sits here. */}
-      <p className="mb-4 text-xs text-muted-foreground sm:hidden">
+      {/* The header has no room for the freshness line below 1024px, so it sits here. */}
+      <p className="mb-4 text-xs text-muted-foreground lg:hidden">
         <Suspense fallback="Updated daily">
           <LastRun />
         </Suspense>
@@ -103,7 +103,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
 function JobsSkeleton() {
   return (
     <Layout bar={<span className="block h-11 w-24 rounded-md border" />}>
-      <p className="mb-4 text-xs text-muted-foreground sm:hidden">Updated daily</p>
+      <p className="mb-4 text-xs text-muted-foreground lg:hidden">Updated daily</p>
       <div aria-hidden className="mb-4 hidden gap-2 md:flex">
         {Array.from({ length: 5 }, (_, i) => (
           <span key={i} className="block h-8 w-24 rounded-md border" />

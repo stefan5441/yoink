@@ -13,8 +13,8 @@ export function GitHubIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Header link to the source code, styled like the theme toggle next to it. Hidden below 640px so the header fits
- * at 360px; the footer links to GitHub there. */
+/** Header link to the source code, styled like the theme toggle next to it. Hidden below 768px, where the menu
+ * sheet and the footer link to GitHub. */
 export function GitHubLink() {
   return (
     <a
@@ -22,7 +22,7 @@ export function GitHubLink() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Source code on GitHub"
-      className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "hidden sm:inline-flex")}
+      className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "hidden md:inline-flex")}
     >
       <GitHubIcon />
     </a>

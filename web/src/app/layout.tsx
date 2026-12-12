@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { GitHubLink } from "@/components/github";
 import { LastRun } from "@/components/last-run";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteNav, Wordmark } from "@/components/site-nav";
+import { MobileNav, SiteNav, Wordmark } from "@/components/site-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
@@ -37,17 +37,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex flex-col h-dvh overflow-hidden">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <header className="z-40 h-14 shrink-0 border-b bg-card shadow-[var(--control-shadow,none)]">
-            <div className="mx-auto flex h-full w-full max-w-[1120px] items-center gap-3 px-4 sm:gap-12">
+            <div className="mx-auto flex h-full w-full max-w-[1120px] items-center gap-3 px-4 md:gap-12">
               <Wordmark />
               <SiteNav />
               <div className="ml-auto flex items-center gap-1">
-                <p className="mr-2 hidden text-xs text-muted-foreground sm:block">
+                <p className="mr-2 hidden text-xs text-muted-foreground lg:block">
                   <Suspense fallback={<span>Updated daily</span>}>
                     <LastRun />
                   </Suspense>
                 </p>
                 <GitHubLink />
                 <ThemeToggle />
+                <MobileNav />
               </div>
             </div>
           </header>

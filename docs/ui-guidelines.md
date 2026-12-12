@@ -66,9 +66,10 @@ Layered surfaces instead of one flat background. All of it lives in one `html.de
 
 ### Header
 
-- Left: the 32px logo icon (`public/favicon.svg`) and the `yoink` wordmark, together one link home, then nav: Jobs · Companies · About · Contact. Below 640px the nav text is 13px and the gaps 12px, so it fits at 360px without horizontal scrolling. Nav links are muted text (`--muted-foreground`); the current page is foreground text, medium weight. No bar or background.
+- Left: the 32px logo icon (`public/favicon.svg`) and the `yoink` wordmark, together one link home, then nav: Jobs · Companies · About · Contact (14px, 32px apart, 48px after the wordmark). Nav links are muted text (`--muted-foreground`); the current page is foreground text, medium weight. No bar or background.
 - The wordmark is 18px, semibold (600), colored like a nav link: muted, foreground on hover and on the home page.
-- Right: a muted line "Updated daily · last run: today 05:12" (from the latest successful ScrapeRun), then a GitHub icon link to the repo (ghost icon button, opens in a new tab), then the theme toggle. On phones the line moves to the top of the Jobs page and the GitHub icon is hidden (the footer links to the repo), so the header fits at 360px.
+- Right: a muted line "Updated daily · last run: today 05:12" (from the latest successful ScrapeRun), then a GitHub icon link to the repo (ghost icon button, opens in a new tab), then the theme toggle. Below 1024px the line moves to the top of the Jobs page, so the nav never runs out of room.
+- **Below 768px** the inline nav and the GitHub icon are hidden; the header is the wordmark, then the theme toggle and a menu button (lucide `Menu`, 44px touch target) on the right. The button is pulled 16px right so its icon sits 16px from the screen edge, mirroring the logo on the left. The menu opens a sheet from the right: "Menu" as its title, the four nav links stacked (44px rows, 16px text, current page foreground and medium weight, the others muted), then "View the code on GitHub ↗" under a border. Tapping a link closes the sheet; Esc and the ✕ close it too.
 - 56px tall, `--card` background, a bottom border and `--control-shadow`. No background blur effects.
 
 ### Footer
@@ -123,6 +124,7 @@ The way in: what yoink is, live numbers, a few of the newest jobs, and links to 
 
 ### Mobile (< 768px)
 
+- The header nav is a menu button with a sheet (see Header).
 - No filter bar. A sticky bar at the top of the scroll area: "Filters" button (with active count, e.g. "Filters · 3") and the result count.
 - Filters open in a **bottom sheet** with the same five filters as sections (Area and Category open; Seniority, Work mode and City collapsible, opening when one of their filters is active), and a sticky footer button: **"Show 23 jobs"** (live count) + "Clear all".
 - Job cards: the same card in one column. Touch targets at least 44px tall.
@@ -200,5 +202,5 @@ The way in: what yoink is, live numbers, a few of the newest jobs, and links to 
 1. Read this file and the relevant page's current code.
 2. Plan, and list any place where you'd deviate from this file and why.
 3. Implement in small commits.
-4. Check with Playwright screenshots at 1440px and 390px, in light and dark, including: default list, active filters, empty state, mobile sheet open. Compare against this file and fix differences before reporting.
+4. Check with Playwright screenshots at 1440px and 390px, in light and dark, including: default list, active filters, empty state, mobile filter sheet open, mobile menu sheet open. Compare against this file and fix differences before reporting.
 5. Report what changed and anything you couldn't follow.
