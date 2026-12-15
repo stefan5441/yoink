@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Wix_Madefor_Text } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+import Script from "next/script";
 import { Suspense } from "react";
 import { GitHubLink } from "@/components/github";
 import { LastRun } from "@/components/last-run";
@@ -57,6 +58,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SiteFooter />
           </main>
         </ThemeProvider>
+        <Script
+          src="/stats/script.js"
+          data-website-id="e68d2012-f0a7-4913-93fc-64cbd91e601c"
+          data-host-url="/stats"
+          data-domains="yoink-jobs.netlify.app"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

@@ -26,6 +26,10 @@ const nextConfig: NextConfig = {
       })),
     ];
   },
+  // Umami Cloud analytics, proxied through our domain (script at /stats/script.js, events at /stats/api/send).
+  async rewrites() {
+    return [{ source: "/stats/:path*", destination: "https://cloud.umami.is/:path*" }];
+  },
   turbopack: {
     rules: {
       "*.css": {

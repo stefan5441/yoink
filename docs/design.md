@@ -285,6 +285,7 @@ Not legal advice: get a lawyer's view if the project grows or ever makes money.
 - **Sources:** companies' own careers pages and the job pages they link to. Never job boards or other aggregators.
 - **Content:** title, location, work mode, our own summary and a link. No copied descriptions, no logos. Ad text is used only to classify and is not stored.
 - **Personal data:** none taken from ads. No accounts, no cookie banner. Contact form submissions are kept only in Netlify Forms, the notification emails and the Discord channel, never in our database.
+- **Analytics:** cookieless page views with Umami Cloud, loaded and sent through our own domain at `/stats` (proxied to `cloud.umami.is`), counted only on `yoink-jobs.netlify.app`. No custom events and no cookies, so no consent banner.
 - **Bot behaviour:** robots.txt respected, one list load per company per day, one fetch per job ever, one request at a time per host, an honest User-Agent pointing to `/bot`.
 - **Opt-out:** a removal request through the contact form on `/contact` (linked from `/about`), confirmed by email to an address on the company's domain. Removal = `enabled: false` and hiding that company's jobs, within 48 hours of confirmation.
 - **Accuracy note:** listings are copied automatically and can be out of date; the company's ad is authoritative.
