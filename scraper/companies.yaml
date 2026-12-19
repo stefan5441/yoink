@@ -157,10 +157,11 @@
   careersUrl: https://blueoceangaming.com/jobs/
   enabled: false
 
+# Careers page returns 404 since Dec 2026, no careers link on site
 - slug: gatehub
   name: GateHub
   careersUrl: https://gatehub.net/careers
-  enabled: true
+  enabled: false
 
 - slug: influee
   name: Influee
