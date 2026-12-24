@@ -275,6 +275,11 @@
   careersUrl: https://rrc.si/sl/zaposlitev/
   enabled: true
 
+- slug: danfoss
+  name: Danfoss
+  careersUrl: https://jobs.danfoss.com/search/?searchResultView=LIST&facetFilters=%7B%22jobLocationCountry%22%3A%5B%22Slovenia%22%5D%7D&pageNumber=0
+  enabled: true
+
 # Issue with scraping, I think they disallow it
 - slug: devrev
   name: DevRev
