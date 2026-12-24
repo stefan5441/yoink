@@ -5,17 +5,6 @@
 #   pagination: { nextSelector: "button.load-jobs" }   # control that loads the next page/batch
 #   pagination: { urlParam: "page" }                   # loads ?page=2, ?page=3, ... directly
 
-- slug: example-company
-  name: Example Company
-  careersUrl: https://example.com/careers
-  enabled: false
-
-# Issue with scraping, I think they disallow it
-- slug: devrev
-  name: DevRev
-  careersUrl: https://devrev.ai/job-openings
-  enabled: false
-
 - slug: celtra
   name: Celtra
   careersUrl: https://celtra.com/careers/openings/
@@ -121,11 +110,6 @@
   careersUrl: https://www.grabit.io/careers
   enabled: true
 
-- slug: plume
-  name: Plume
-  careersUrl: https://www.plume.com/career-opportunities
-  enabled: true
-
 - slug: prisma-lighting
   name: Prisma
   careersUrl: https://www.prisma-lighting.com/jobs
@@ -151,18 +135,6 @@
   careersUrl: https://agilcon.com/career/open-positions/
   enabled: true
 
-# Their site blocks bots
-- slug: blueocean-gaming
-  name: BlueOcean Gaming
-  careersUrl: https://blueoceangaming.com/jobs/
-  enabled: false
-
-# Careers page returns 404 since Dec 2026, no careers link on site
-- slug: gatehub
-  name: GateHub
-  careersUrl: https://gatehub.net/careers
-  enabled: false
-
 - slug: influee
   name: Influee
   careersUrl: https://influee.co/careers
@@ -182,18 +154,6 @@
   name: XLAB
   careersUrl: https://xlab.si/careers/
   enabled: true
-
-# Their careers page links jobs to hibob ads that no longer exist (hibob returns 404)
-- slug: nil
-  name: NIL
-  careersUrl: https://nil.com/en/about/careers/
-  enabled: false
-
-# Their site is huge and scraping would require a lot of effort
-- slug: t-2
-  name: T-2
-  careersUrl: https://www.t-2.net/seznam-prostih-delovnih-mest
-  enabled: false
 
 - slug: interblock
   name: Interblock
@@ -314,3 +274,39 @@
   name: RRC
   careersUrl: https://rrc.si/sl/zaposlitev/
   enabled: true
+
+# Issue with scraping, I think they disallow it
+- slug: devrev
+  name: DevRev
+  careersUrl: https://devrev.ai/job-openings
+  enabled: false
+
+# robots.txt disallows scraping since Dec 2026
+- slug: plume
+  name: Plume
+  careersUrl: https://www.plume.com/career-opportunities
+  enabled: false
+
+# Their site blocks bots
+- slug: blueocean-gaming
+  name: BlueOcean Gaming
+  careersUrl: https://blueoceangaming.com/jobs/
+  enabled: false
+
+# Careers page returns 404 since Dec 2026, no careers link on site
+- slug: gatehub
+  name: GateHub
+  careersUrl: https://gatehub.net/careers
+  enabled: false
+
+# Their careers page links jobs to hibob ads that no longer exist (hibob returns 404)
+- slug: nil
+  name: NIL
+  careersUrl: https://nil.com/en/about/careers/
+  enabled: false
+
+# Their site is huge and scraping would require a lot of effort
+- slug: t-2
+  name: T-2
+  careersUrl: https://www.t-2.net/seznam-prostih-delovnih-mest
+  enabled: false
